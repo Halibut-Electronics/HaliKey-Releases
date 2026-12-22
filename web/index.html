@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- HaliKey firmware updater: halibut-electronics.github.io/HaliKey-Releases/flasher/.
-     Published by the Pages workflow (scripts/build_site.py), which adds built.js and
-     changelog.html from the latest GitHub Release and CHANGELOG.md.  The firmware itself
-     is fetched straight from this repo's GitHub Releases, and is not copied onto the site. -->
+     Published by the Pages workflow (scripts/build_site.py), which adds built.js,
+     changelog.html and firmware-current.uf2 (mirrored from the latest GitHub Release
+     just for this page: github.com asset downloads can't be fetched cross-origin). -->
 <html>
 	<head>
 		<meta charset="utf-8"/>
@@ -33,7 +33,7 @@
 <h1>HaliKey Firmware Updater</h1>
 <p>For HaliKey MIDI and HaliKey Pro: the same firmware file works on both.</p>
 
-<a href="uploader.html?uf2_url=https://github.com/Halibut-Electronics/HaliKey-Releases/releases/latest/download/halikey-current.uf2">
+<a href="uploader.html?uf2_url=firmware-current.uf2">
 	<button class="button">Click here to upgrade your HaliKey to the latest firmware.</button>
 </a>
 <hr/>

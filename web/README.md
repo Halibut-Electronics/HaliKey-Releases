@@ -2,9 +2,10 @@
 
 The pages of the firmware updater, published in `flasher/` on GitHub Pages
 (halibut-electronics.github.io/HaliKey-Releases/flasher/) by the Pages
-workflow, along with the change log (see `scripts/build_site.py`).  The
-firmware itself isn't copied onto the site: the updater fetches it straight
-from this repo's GitHub Releases.  This README isn't published.
+workflow, along with the change log and the current firmware as
+`firmware-current.uf2` (see `scripts/build_site.py`).  The uf2 is mirrored
+onto the site only because a browser can't fetch a github.com release asset
+cross-origin; Releases are the source of it.  This README isn't published.
 
 - `index.html`: ours.  How to update, with links to the two below.
 - `uploader.html`: flashes the current firmware from the browser.  An unmodified
