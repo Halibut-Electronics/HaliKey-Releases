@@ -1,6 +1,6 @@
 # HaliKey Firmware Releases
 
-Official firmware releases for the HaliKey: HaliKey Serial, HaliKey MIDI/MIDI+ and HaliKey Pro.
+Official firmware releases for the HaliKey: HaliKey MIDI/MIDI+ and HaliKey Pro.  (HaliKey Serial has no firmware.)
 
 To update a HaliKey in the browser (Chrome or Edge), use the
 [firmware updater](https://halibut-electronics.github.io/HaliKey-Releases/flasher/).
@@ -8,8 +8,12 @@ To update a HaliKey in the browser (Chrome or Edge), use the
 To get the latest firmware file itself, always from the same address:
 <https://github.com/Halibut-Electronics/HaliKey-Releases/releases/latest/download/halikey-current.uf2>
 
-The user guides are at <https://halibut-electronics.github.io/HaliKey-Releases/>, and
-each release's notes are in [CHANGELOG.md](CHANGELOG.md) and on its release page.
+The user guides are at:
+
+* HaliKey Pro: <https://halibut-electronics.github.io/HaliKey-Releases/HaliKey%20Pro%20User%20Guide.pdf>
+* HaliKey Serial, MIDI/MIDI+: <https://halibut-electronics.github.io/HaliKey-Releases/HaliKey%20User%20Guide.pdf>
+  
+Each release's notes are in [CHANGELOG.md](CHANGELOG.md) and on its release page.
 
 The HaliKey's firmware is closed source: releases carry the firmware, the user guides
 and their metadata, never the source.  (GitHub attaches "Source code" archives to every
