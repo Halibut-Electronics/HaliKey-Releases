@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- HaliKey firmware updater: halibut-electronics.github.io/HaliKey-Releases/flasher/.
+     Published by the Pages workflow (scripts/build_site.py), which adds built.js and
+     changelog.html from the latest GitHub Release and CHANGELOG.md.  The firmware itself
+     is fetched straight from this repo's GitHub Releases, and is not copied onto the site. -->
+<html>
+	<head>
+		<meta charset="utf-8"/>
+		<title>HaliKey Firmware Updater</title>
+		<style>
+			.button {
+				border: none;
+				background-color: #bfb;
+				padding: 14px 28px;
+				font-size: 20px;
+				cursor: pointer;
+				display: inline-block;
+			}
+			.button:hover {
+				background: #4f4;
+			}
+			.screen_text {
+				font-family: monospace;
+				font-size: 16px;
+				background-color: #000;
+				color: #fff;
+				padding: 8px;
+				display: inline-block;
+			}
+		</style>
+	</head>
+	<body>
+<h1>HaliKey Firmware Updater</h1>
+<p>For HaliKey MIDI and HaliKey Pro: the same firmware file works on both.</p>
+
+<a href="uploader.html?uf2_url=https://github.com/Halibut-Electronics/HaliKey-Releases/releases/latest/download/halikey-current.uf2">
+	<button class="button">Click here to upgrade your HaliKey to the latest firmware.</button>
+</a>
+<hr/>
+
+<h2>How do I know if I need to update my firmware?</h2>
+
+The latest firmware release is:<br/>
+<div class="screen_text">
+<script src="built.js"></script>
+</div><p/>
+<a href="changelog.html">What's changed in each release</a><p/>
+
+You can check the Firmware version of your HaliKey by connecting to the serial port it presents 
+with a terminal emulator (<a href="https://freeware.the-meiers.org/">CoolTerm</a> is cross platform) 
+and typing:<br/>
+
+<div class="screen_text">
+/show
+</div>
+<p/>
+
+Its first line says which firmware it has (this is just an example):<br/>
+
+<div class="screen_text">
+HaliKey MIDI firmware 2026-12-17.0<br/>
+<div style="color: #777;">
+Hardware: v2.1 ...<br/>
+</div>
+</div>
+<p/>
+
+If the firmware version (the date and number after "firmware") isn't the one at the top of this
+page, or there's no date there, or your HaliKey MIDI says something like this instead (the older firmware):<br/>
+
+<div class="screen_text">
+Built: Jun 23 2026 14:31:22  Hash: 4841597<br/>
+</div>
+<p/>
+
+then we recommend you update your HaliKey to the newest firmware.  Your settings are kept.
+
+<hr/>
+<h2>This tool requires either Chrome or Edge. It does not work in Firefox or Safari.</h2>
+<hr/>
+
+
+
+<h3>How to flash new firmware on your HaliKey:</h3>
+<ul>
+	<li>Click the link above.  It will take you to the Flasher tool, pre-populating the firmware URL with the latest HaliKey firmware.</li>
+	<li>Click "Pick Device"</li>
+	<li>Select the serial port that represents your HaliKey (its name starts with "HaliKey MIDI" or "HaliKey Pro").  Click "Connect"</li>
+	<li>Click "Reboot to Bootloader."</li>
+	<ul>
+		<li>NOTE: On MacOS, this might look like it fails, even though the "Confirm/Pick Drive" window goes active.  Ignore the reported Failure, and proceed.</li>
+	</ul>
+	<li>Click "Pick the HaliKey Drive"</li>
+	<li>This opens a file picker for your operating system.  Find the drive your HaliKey just became, and select it: "RPI-RP2" for a HaliKey MIDI, or "RP2350" for a HaliKey Pro.  It will look like a USB drive, or a thumb drive.  Just select the drive, not any files on the drive.  Click "Select"</li>
+	<li>Click "Fetch from URL".  The URL field will already be populated, so you only need to click the button.  Don't click "Select UF2 File" unless someone from Halibut Electronics has sent you a file.</li>
+	<li>Click "Write UF2 to Drive" and wait.  It should only take a few seconds, much less than a minute.  When its done, you should see a green dialog that says "UF2 written. The device should reboot now."</li>
+</ul>
+Here's a short video showing the above process:<br/>
+<video controls="controls" width="800" height="600" name="Video Name">
+  <source src="https://static.electronics.halibut.com/HaliKey-Flasher/HOWTO-MacOS.mov">
+</video>
+<h2>Contact Us</h2>
+If you run into problems with the above process, please <a href="https://electronics.halibut.com/contact">Contact Us</a> and we'll help you how we can.
+	</body>
+</html>

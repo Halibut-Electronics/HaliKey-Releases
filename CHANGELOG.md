@@ -1,0 +1,15 @@
+# HaliKey Firmware Change Log
+
+One firmware for both HaliKey MIDI and HaliKey Pro.  Each release is named for the day it was made, and a number in case there's more than one that day.  The first line of `/show` on the serial console tells you which one your HaliKey has.  To update, use the [HaliKey Firmware Updater](./).
+
+## 2026-12-21.0
+
+The first official release on this release process; 2026-12-17.0 was a rehearsal.
+
+* `/bootsel` on the serial console restarts the HaliKey into BOOTSEL mode: it appears as a USB drive, with no button to press.  That also makes updating more reliable: the updater page's 1200-baud trick depends on the browser setting the baud rate right, and `/bootsel` doesn't.
+
+## 2026-12-17.0
+
+A rehearsal of the new release process.  This is not an official release.
+
+* Firmware versions are now the release's date and number, like this one's.  `/show` prints it on its first line.

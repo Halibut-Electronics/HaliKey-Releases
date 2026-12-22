@@ -1,0 +1,62 @@
+# Publishes the GitHub Pages site (https://halibut-electronics.github.io/HaliKey-Releases/):
+# docs/, the firmware updater from web/, and changelog.html from CHANGELOG.md.  No firmware
+# is published here: the firmware lives in this repo's GitHub Releases, which the updater
+# and every download point at directly.  scripts/build_site.py says what goes where.
+#
+# Runs when what's on the site changes on main, when a release is published, and when
+# asked (workflow_dispatch) to.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - web/**
+      - CHANGELOG.md
+      - scripts/build_site.py
+      - .github/workflows/pages.yml
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install markdown-it-py
+      - name: Download the latest release's metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p releases
+          latest=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
+          if [ -n "$latest" ]; then
+            echo "$latest" > releases/LATEST
+            mkdir -p "releases/$latest"
+            gh release download --latest -D "releases/$latest" -p current.json \
+              || echo "::warning::the latest release has no current.json: the updater will say (none yet)"
+          fi
+      - run: python3 scripts/build_site.py _site releases
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
