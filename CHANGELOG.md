@@ -2,6 +2,10 @@
 
 One firmware for both HaliKey MIDI and HaliKey Pro.  Each release is named for the day it was made, and a number in case there's more than one that day.  The first line of `/show` on the serial console tells you which one your HaliKey has.  To update, use the [HaliKey Firmware Updater](./).
 
+## 2026-12-29.0
+
+* Fixed: audio on Windows 10.  With 2026-12-27.0, a HaliKey Pro plugged into a Windows 10 computer didn't appear as an audio device.  It does now, and audio still works on Mac, iPhone and Linux.
+
 ## 2026-12-27.0
 
 * Fixed: audio to iPhone and iPad.  A HaliKey Pro plugged into an iPhone or iPad was recognized as an audio device, and MIDI worked, but the phone never sent it any sound.  It does now.
