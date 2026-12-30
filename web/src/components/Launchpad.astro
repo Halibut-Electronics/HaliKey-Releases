@@ -1,0 +1,96 @@
+---
+import { DEVICE_CATALOG, PRIMARY_DEVICE_LIST } from "../data/devices/index.ts";
+import { DEFAULT_CHANGELOG_URL } from "../lib/site_config.ts";
+import DeviceCard from "./DeviceCard.astro";
+const proGuide = DEVICE_CATALOG.pro;
+const midiGuide = DEVICE_CATALOG.midi;
+---
+<section id="view-launchpad" class="view-section" aria-label="HaliKey Start Screen">
+  <div class="launch-hero">
+    <h1>HaliKey Configurator &amp; Firmware Updater</h1>
+    <p class="muted">
+      Configure your HaliKey over USB, update firmware, or explore presets and wiring right in your browser.
+    </p>
+    <div class="intro-links">
+      <a href={proGuide.userGuideUrl} target="_blank" rel="noopener">{proGuide.userGuideLabel} ↗</a>
+      <a href={midiGuide.userGuideUrl} target="_blank" rel="noopener">HaliKey MIDI &amp; Serial User Guide (PDF) ↗</a>
+      <a id="link-launch-changelog" href={DEFAULT_CHANGELOG_URL} target="_blank" rel="noopener">Firmware Changelog ↗</a>
+      <a href="https://electronics.halibut.com/docs/" target="_blank" rel="noopener">All Halibut Docs ↗</a>
+    </div>
+  </div>
+
+  <section class="card launch-connect-card" aria-labelledby="launch-connect-h">
+    <div class="launch-connect-top">
+      <div>
+        <h2 id="launch-connect-h">Plug in your HaliKey</h2>
+        <p class="small muted">
+          Connect your HaliKey with a USB-C cable to configure settings or update to the latest unified firmware — nothing changes on your device until you review and save.
+        </p>
+        <div class="row small" style="margin-top: 6px;">
+          <span class="badge" id="launch-latest-fw-badge">Latest firmware: loading…</span>
+          <a id="link-launch-fw-notes" class="small" href={DEFAULT_CHANGELOG_URL} target="_blank" rel="noopener">What's new ↗</a>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-primary btn-lg" id="btn-launch-connect-usb">Connect HaliKey over USB…</button>
+        <button type="button" class="btn btn-secondary btn-lg" id="btn-launch-reconnect" hidden>Reconnect HaliKey</button>
+        <button type="button" class="btn btn-secondary btn-lg" id="btn-launch-flasher-hero">Update Firmware (.uf2)…</button>
+      </div>
+    </div>
+
+    <div id="launch-browser-note" class="alert" hidden>
+      <strong>Direct USB setup requires Chrome or Edge on desktop.</strong>
+      <div>You can still pick your model below to browse wiring guides, build offline <code>/dump</code> presets, or play with the Interactive Simulator.</div>
+    </div>
+
+    <details class="usb-opts-details" id="launch-usb-opts">
+      <summary>Don't see your HaliKey? (USB options &amp; Firmware Updater)</summary>
+      <div class="usb-opts-body">
+        <label class="inline-check">
+          <input type="checkbox" id="chk-launch-all-ports" />
+          Show all serial ports (default filter: VID <code>0x2E8A</code> · PID <code>0x10CD</code> / <code>0x10CC</code>)
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-launch-flasher-inline">Update Firmware (.uf2)…</button>
+      </div>
+    </details>
+
+    <p id="launch-conn-status" class="status-msg" role="status"></p>
+    <p id="launch-conn-error" class="error-msg" role="alert"></p>
+  </section>
+
+  <section class="card launch-saved-shelf" id="launchpad-saved-shelf" hidden aria-label="Your saved presets">
+    <div class="row spread">
+      <strong class="small">Jump back into a saved preset</strong>
+      <span class="small muted">Opens directly in that model's configurator</span>
+    </div>
+    <div id="launchpad-saved-list" class="launch-saved-list"></div>
+  </section>
+
+  <section class="launch-models-section" aria-labelledby="launch-models-h">
+    <div class="launch-section-head">
+      <h2 id="launch-models-h">No HaliKey plugged in yet? Match the one in your hand:</h2>
+      <span class="small muted">Or jump directly via <code>?device=pro|midi-plus|midi|serial</code></span>
+    </div>
+
+    <div class="launch-models-grid">
+      {PRIMARY_DEVICE_LIST.map((device) => (
+        <DeviceCard device={device} variant="launchpad" />
+      ))}
+    </div>
+
+    <p class="small muted" style="margin: 0;">
+      Have a 2027+ <strong>HaliKey MIDI+</strong> (3-input TRRS)? Pick <strong>HaliKey MIDI</strong> above and switch to MIDI+ inside — or plug it in above and we'll detect it automatically.
+    </p>
+  </section>
+
+  <section class="card launch-tools-bar" aria-label="Quick tools and simulator">
+    <div class="row">
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-launch-import-dump"><span>Import / Paste <code>/dump</code>…</span></button>
+      <span class="small muted">or drop a <code>.txt</code> <code>/dump</code> file anywhere</span>
+    </div>
+    <div class="row">
+      <span class="small muted">Waiting for yours in the mail, or just exploring?</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-launch-simulator">Try Interactive Simulator →</button>
+    </div>
+  </section>
+</section>

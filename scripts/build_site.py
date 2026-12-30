@@ -5,10 +5,12 @@
     python3 scripts/build_site.py OUT [RELEASES]
 
 OUT, made fresh (everything in it is public):
-    /                   docs/
-    /flasher/           web/ (but its README): the firmware updater
+    /                   web/dist/ (HaliKey Configurator, Firmware Updater & Simulator)
+                        + User Guide PDFs from docs/
+    /flasher/           legacy redirect stubs (index.html, uploader.html, just_boot.html)
         changelog.html          CHANGELOG.md
-        built.js                the latest release's name, for the updater page
+        built.js                the latest release's name (legacy compatibility)
+        current.json            the latest release's metadata + SHA-256 digest
         firmware-current.uf2    the latest release's firmware, for the browser
                                 updater alone: github.com release assets have no
                                 CORS headers, so the updater can't fetch them
@@ -19,7 +21,8 @@ RELEASES is this repo's GitHub Releases metadata, downloaded by the workflow
 and halikey-current.uf2, and a file LATEST naming the one GitHub calls "Latest".
 Without it, the updater has no release to name and no firmware to offer.
 
-Only files git tracks are taken from docs/ and web/, as the workflow sees them.
+Build the Astro app in `web/` first before running this script:
+    cd web && npm ci && ASTRO_BASE=/HaliKey-Releases/ npm run build
 """
 import hashlib
 import html
@@ -96,11 +99,17 @@ def main():
     releases = sys.argv[2] if len(sys.argv) == 3 else None
     if os.path.exists(out):
         shutil.rmtree(out)
-    os.makedirs(out)
+    web_dist = os.path.join(ROOT, "web", "dist")
+    if not os.path.isfile(os.path.join(web_dist, "index.html")):
+        sys.exit(
+            "web/dist/index.html is missing. Build the web app first:\n"
+            "  cd web && npm ci && ASTRO_BASE=/HaliKey-Releases/ npm run build"
+        )
+    shutil.copytree(web_dist, out)
+    copy_tracked("docs", out, skip=("index.html",))
 
-    copy_tracked("docs", out)
     flasher = os.path.join(out, "flasher")
-    copy_tracked("web", flasher, skip=("README.md",))
+    os.makedirs(flasher, exist_ok=True)
 
     md = MarkdownIt("commonmark", {"html": True})
     with open(os.path.join(flasher, "changelog.html"), "w") as f:

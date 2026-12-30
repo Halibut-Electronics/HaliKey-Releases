@@ -1,8 +1,8 @@
 # Publishes the GitHub Pages site (https://halibut-electronics.github.io/HaliKey-Releases/):
-# docs/, the firmware updater from web/, and changelog.html from CHANGELOG.md.  The firmware
-# is this repo's GitHub Releases; the one exception is the current uf2 mirrored onto the
-# site as firmware-current.uf2, because the browser updater's fetch of a github.com asset
-# is blocked by CORS.  scripts/build_site.py says what goes where.
+# docs/, the built Astro Configurator & Firmware Updater from web/, and changelog.html from
+# CHANGELOG.md.  The firmware is this repo's GitHub Releases; the one exception is the
+# current uf2 mirrored onto the site as firmware-current.uf2, because the browser updater's
+# fetch of a github.com asset is blocked by CORS.  scripts/build_site.py says what goes where.
 #
 # Runs when what's on the site changes on main, when a release is published, and when
 # asked (workflow_dispatch) to.
@@ -42,6 +42,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install markdown-it-py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install, test, and build web configurator & firmware updater
+        working-directory: web
+        env:
+          ASTRO_BASE: /HaliKey-Releases/
+          PUBLIC_SITE_URL: https://halibut-electronics.github.io/HaliKey-Releases/
+        run: |
+          npm ci
+          npm test
+          npm run typecheck
+          npm run build
       - name: Download the latest release's metadata
         env:
           GH_TOKEN: ${{ github.token }}
