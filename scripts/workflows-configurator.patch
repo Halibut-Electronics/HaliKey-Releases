@@ -1,0 +1,75 @@
+diff --git a/.github/workflows/configurator-ci.yml b/.github/workflows/configurator-ci.yml
+new file mode 100644
+index 0000000..25d31ce
+--- /dev/null
++++ b/.github/workflows/configurator-ci.yml
+@@ -0,0 +1,29 @@
++# Tests the configurator (configurator/) on pull requests that touch it:
++# Rob's unit tests (tests/*.test.ts, node --test on .ts, so Node 26 like his
++# mise.toml) and astro's type check.  The Pages workflow only builds; this is
++# what reviews a configurator change before it can reach main and the site.
++name: Configurator CI
++
++on:
++  pull_request:
++    paths:
++      - configurator/**
++      - .github/workflows/configurator-ci.yml
++
++permissions:
++  contents: read
++
++jobs:
++  test:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v7
++      - uses: actions/setup-node@v4
++        with:
++          node-version: "26"
++      - run: npm ci
++        working-directory: configurator
++      - run: npm test
++        working-directory: configurator
++      - run: npm run typecheck
++        working-directory: configurator
+diff --git a/.github/workflows/pages.yml b/.github/workflows/pages.yml
+index 869bba0..b777a1a 100644
+--- a/.github/workflows/pages.yml
++++ b/.github/workflows/pages.yml
+@@ -1,8 +1,9 @@
+ # Publishes the GitHub Pages site (https://halibut-electronics.github.io/HaliKey-Releases/):
+-# docs/, the firmware updater from web/, and changelog.html from CHANGELOG.md.  The firmware
+-# is this repo's GitHub Releases; the one exception is the current uf2 mirrored onto the
+-# site as firmware-current.uf2, because the browser updater's fetch of a github.com asset
+-# is blocked by CORS.  scripts/build_site.py says what goes where.
++# docs/, the configurator (built by scripts/build_configurator.sh from configurator/) and the
++# legacy updater pages from web/, both under /flasher/, and changelog.html from CHANGELOG.md.
++# The firmware is this repo's GitHub Releases; the one exception is the current uf2 mirrored
++# onto the site as firmware-current.uf2, because the browser updater's fetch of a github.com
++# asset is blocked by CORS.  scripts/build_site.py says what goes where.
+ #
+ # Runs when what's on the site changes on main, when a release is published, and when
+ # asked (workflow_dispatch) to.
+@@ -14,8 +15,10 @@ on:
+     paths:
+       - docs/**
+       - web/**
++      - configurator/**
+       - CHANGELOG.md
+       - scripts/build_site.py
++      - scripts/build_configurator.sh
+       - .github/workflows/pages.yml
+   release:
+     types: [published]
+@@ -38,6 +41,10 @@ jobs:
+       url: ${{ steps.deployment.outputs.page_url }}
+     steps:
+       - uses: actions/checkout@v7
++      - uses: actions/setup-node@v4
++        with:
++          node-version: "22"   # Astro 5 needs 20+; the build itself needs no tests
++      - run: ./scripts/build_configurator.sh
+       - uses: actions/setup-python@v7
+         with:
+           python-version: "3.12"
