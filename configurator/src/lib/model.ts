@@ -78,6 +78,9 @@ export const MESSAGE_SLOTS = Object.freeze(["1", "2", "3", "4"]);
 export const MESSAGE_MAX_LENGTH = 111;
 export const WEIGHT_BOUNDS = Object.freeze({
   dah: Object.freeze({ min: 1.5, max: 6 }),
+  // The gap inside a character.  Firmware before the four-number /weights has
+  // no control for it, so it is absent (not zero) in those settings.
+  symbolSpace: Object.freeze({ min: 0.5, max: 3 }),
   charSpace: Object.freeze({ min: 1, max: 15 }),
   wordSpace: Object.freeze({ min: 2, max: 30 }),
 });
@@ -206,7 +209,7 @@ export const SETTING_DEFS = Object.freeze([
   { key: "wordWpm", category: "keyer", label: "Farnsworth Word Speed", menu: null, command: "/wpm [char] [word]", type: "nullableInt", min: 5, max: 60, unit: "WPM", default: null, help: "Leave blank for standard timing. Set lower than character speed for Farnsworth spacing (on HaliKey Pro, the Speed knob preserves the ratio)." },
   { key: "wpmmin", category: "keyer", label: "Speed Knob Slowest", menu: "Keyer > Speed knob min", command: "/wpmmin", type: "int", min: 5, max: 59, unit: "WPM", default: 10, help: "WPM at fully counter-clockwise Speed knob position (must be below Speed knob fastest)." },
   { key: "wpmmax", category: "keyer", label: "Speed Knob Fastest", menu: "Keyer > Speed knob max", command: "/wpmmax", type: "int", min: 6, max: 60, unit: "WPM", default: 35, help: "WPM at fully clockwise Speed knob position (must be above Speed knob slowest)." },
-  { key: "weights", category: "keyer", label: "Morse Weights", midiLabel: "Weights for Messages", menu: null, command: "/weights", type: "weights", default: Object.freeze({ dah: 3, charSpace: 3, wordSpace: 7 }), help: "Lengths in dit units: dah, inter-character space, and inter-word space (standard: 3, 3, 7)." },
+  { key: "weights", category: "keyer", label: "Morse Weights", midiLabel: "Weights for Messages", menu: null, command: "/weights", type: "weights", default: Object.freeze({ dah: 3, charSpace: 3, wordSpace: 7 }), help: "Lengths in dit units: dah, inter-character space, and inter-word space (standard: 3, 3, 7).  Firmware that takes four numbers also sets the gap inside a character; that one is carried through untouched." },
   { key: "swap", category: "keyer", label: "Swap Paddles", menu: "Keyer > Swap paddles", command: "/swap", type: "bool", default: false, help: "Swaps left (dit) and right (dah) paddles for left-handed operators or reversed cables." },
   { key: "amemory", category: "keyer", label: "Iambic A Memory", menu: "Keyer > Iambic A memory", command: "/amemory", type: "bool", default: true, help: "Latch the opposite element pressed during a dit/dah in Iambic A mode." },
   { key: "interrupt", category: "keyer", label: "Paddles Stop a Message", menu: "Keyer > Paddle stops msg", command: "/interrupt", type: "bool", default: true, help: "Tapping either paddle or key immediately aborts a message in flight." },
@@ -354,7 +357,8 @@ export function createFullPresetFromConfig(cfg, name = "Full Snapshot", descript
 export function valuesEqual(a, b) {
   if (a === b) return true;
   if (a && b && typeof a === "object" && typeof b === "object") {
-    return a.dah === b.dah && a.charSpace === b.charSpace && a.wordSpace === b.wordSpace;
+    return a.dah === b.dah && a.charSpace === b.charSpace && a.wordSpace === b.wordSpace &&
+      (a.symbolSpace ?? null) === (b.symbolSpace ?? null);
   }
   return false;
 }
@@ -418,6 +422,11 @@ export function validateSettingValue(key, value, defOverride = null) {
     const dah = toStrictNumber(value.dah);
     const charSpace = toStrictNumber(value.charSpace);
     const wordSpace = toStrictNumber(value.wordSpace);
+    const hasSymbol = value.symbolSpace !== null && value.symbolSpace !== undefined;
+    const symbolSpace = hasSymbol ? toStrictNumber(value.symbolSpace) : null;
+    if (hasSymbol && (!Number.isFinite(symbolSpace) || symbolSpace < WEIGHT_BOUNDS.symbolSpace.min || symbolSpace > WEIGHT_BOUNDS.symbolSpace.max)) {
+      return { ok: false, error: `Symbol space weight must be between ${WEIGHT_BOUNDS.symbolSpace.min} and ${WEIGHT_BOUNDS.symbolSpace.max}.` };
+    }
     if (!Number.isFinite(dah) || dah < WEIGHT_BOUNDS.dah.min || dah > WEIGHT_BOUNDS.dah.max) {
       return { ok: false, error: `Dah weight must be between ${WEIGHT_BOUNDS.dah.min} and ${WEIGHT_BOUNDS.dah.max}.` };
     }
@@ -427,7 +436,9 @@ export function validateSettingValue(key, value, defOverride = null) {
     if (!Number.isFinite(wordSpace) || wordSpace < WEIGHT_BOUNDS.wordSpace.min || wordSpace > WEIGHT_BOUNDS.wordSpace.max) {
       return { ok: false, error: `Word space weight must be between ${WEIGHT_BOUNDS.wordSpace.min} and ${WEIGHT_BOUNDS.wordSpace.max}.` };
     }
-    return { ok: true, value: { dah, charSpace, wordSpace } };
+    // symbolSpace stays absent unless the board's own /dump carried four numbers:
+    // three-number firmware would reject the fourth.
+    return { ok: true, value: hasSymbol ? { dah, symbolSpace, charSpace, wordSpace } : { dah, charSpace, wordSpace } };
   }
 
   return { ok: false, error: `Unsupported setting type "${def.type}".` };

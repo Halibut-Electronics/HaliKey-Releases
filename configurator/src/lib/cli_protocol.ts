@@ -63,6 +63,11 @@ export function commandForSetting(key, value, effectiveSettings = null) {
     case "wpmmax":
       return `/wpmmax ${value}`;
     case "weights":
+      // Four numbers only for a board whose own /dump carried four: older
+      // firmware rejects a fourth, and answers three by resetting the symbol space.
+      if (value.symbolSpace !== null && value.symbolSpace !== undefined) {
+        return `/weights ${formatNumber(value.dah)} ${formatNumber(value.symbolSpace)} ${formatNumber(value.charSpace)} ${formatNumber(value.wordSpace)}`;
+      }
       return `/weights ${formatNumber(value.dah)} ${formatNumber(value.charSpace)} ${formatNumber(value.wordSpace)}`;
     case "swap":
       return `/swap ${formatBoolCommand(value)}`;
@@ -428,7 +433,22 @@ export function parseDumpText(
         break;
       }
       case "/weights": {
-        if (args.length < 3) { warn("Expected 3 numbers for /weights."); break; }
+        // Three numbers: dah, char-space, word-space (firmware up to 2026-12-29.2,
+        // and every preset saved from it).  Four: dah, symbol-space, char-space,
+        // word-space.  Reading three as dah/symbol/char would quietly make the
+        // character gap the word gap, so the count decides the order.
+        if (args.length === 4) {
+          const res = validateSettingValue("weights", {
+            dah: Number(args[0]),
+            symbolSpace: Number(args[1]),
+            charSpace: Number(args[2]),
+            wordSpace: Number(args[3]),
+          }, defFor("weights"));
+          if (res.ok) { settings.weights = res.value; recognizedCount++; }
+          else warn(res.error);
+          break;
+        }
+        if (args.length !== 3) { warn("Expected 3 or 4 numbers for /weights."); break; }
         const res = validateSettingValue("weights", {
           dah: Number(args[0]),
           charSpace: Number(args[1]),

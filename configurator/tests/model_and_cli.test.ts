@@ -21,6 +21,7 @@ import {
   validateSettingValue,
 } from "../src/lib/model.ts";
 import {
+  commandForSetting,
   computeDiff,
   parseDumpText,
   parseShowText,
@@ -498,4 +499,60 @@ test("golden bench fixture: physical HaliKey Pro v3.0 (2026-12-21.0) /show, /dum
     messages: readback.preset.messages,
   });
   assert.equal(diff.commands.length, 0);
+});
+
+// What a board actually reports: /dump prints three numbers on firmware up to
+// 2026-12-29.2, and four (dah, symbol space, char space, word space) on the
+// firmware that makes the gap inside a character a weight.  Reading four as
+// three quietly makes the character gap the word gap, so the count decides.
+
+test("/dump with four weights numbers reads dah, symbol, char and word space", () => {
+  const parsed = parseDumpText("/weights 3 1 3 7\n/save", { deviceId: "pro" });
+  assert.deepEqual(parsed.preset.settings.weights, { dah: 3, symbolSpace: 1, charSpace: 3, wordSpace: 7 });
+  assert.deepEqual(parsed.warnings, []);
+});
+
+test("/dump with three weights numbers keeps the symbol space absent", () => {
+  const parsed = parseDumpText("/weights 3.2 3.5 7.5", { deviceId: "pro" });
+  assert.deepEqual(parsed.preset.settings.weights, { dah: 3.2, charSpace: 3.5, wordSpace: 7.5 });
+  assert.equal("symbolSpace" in parsed.preset.settings.weights, false);
+});
+
+test("/weights with a symbol space writes four numbers back, without one writes three", () => {
+  assert.equal(
+    commandForSetting("weights", { dah: 3, symbolSpace: 1, charSpace: 3, wordSpace: 7 }),
+    "/weights 3 1 3 7",
+  );
+  assert.equal(commandForSetting("weights", { dah: 3.2, charSpace: 3, wordSpace: 7 }), "/weights 3.2 3 7");
+});
+
+test("a four-number /weights round-trips with no write-back diff", () => {
+  const readback = parseDumpText(
+    ["/wpm 23 23", "/weights 3 1 3 7", "/tone 600", "/save"].join("\n"),
+    { deviceId: "pro" },
+  );
+  const base = {
+    device: "pro",
+    settings: readback.preset.settings,
+    mappings: readback.preset.mappings,
+    messages: readback.preset.messages,
+  };
+  const same = computeDiff({ ...readback.preset, device: "pro" }, base);
+  assert.deepEqual(same.commands.filter((c) => c.startsWith("/weights")), []);
+
+  const changed = { ...readback.preset, device: "pro", settings: { ...readback.preset.settings, wpm: 25 } };
+  const diff = computeDiff(changed, base);
+  assert.deepEqual(diff.commands, ["/wpm 25"]);
+});
+
+test("/weights with anything but three or four numbers warns instead of guessing", () => {
+  const parsed = parseDumpText("/weights 3 1 3 7 9", { deviceId: "pro" });
+  assert.equal(parsed.preset.settings.weights, undefined);
+  assert.match(parsed.warnings.join(" "), /3 or 4 numbers/);
+});
+
+test("an out-of-range symbol space is rejected by name", () => {
+  const res = validateSettingValue("weights", { dah: 3, symbolSpace: 9, charSpace: 3, wordSpace: 7 });
+  assert.equal(res.ok, false);
+  assert.match(res.error, /Symbol space/);
 });

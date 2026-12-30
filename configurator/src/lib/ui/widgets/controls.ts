@@ -626,14 +626,15 @@ export function createSpeedWidget({
   resetWeightsBtn.className = "chip-btn";
   resetWeightsBtn.textContent = "Standard (3 / 3 / 7)";
   resetWeightsBtn.addEventListener("click", () => {
-    latestCtx?.setSetting("weights", { dah: 3, charSpace: 3, wordSpace: 7 });
+    // Spread, so the symbol space the board reported survives a weights preset.
+    latestCtx?.setSetting("weights", { ...(latestCtx.effective.settings.weights || {}), dah: 3, charSpace: 3, wordSpace: 7 });
   });
   const heavyDahBtn = document.createElement("button");
   heavyDahBtn.type = "button";
   heavyDahBtn.className = "chip-btn";
   heavyDahBtn.textContent = "Weighted Dah (3.4 / 3 / 7)";
   heavyDahBtn.addEventListener("click", () => {
-    latestCtx?.setSetting("weights", { dah: 3.4, charSpace: 3, wordSpace: 7 });
+    latestCtx?.setSetting("weights", { ...(latestCtx.effective.settings.weights || {}), dah: 3.4, charSpace: 3, wordSpace: 7 });
   });
   const hearRhythmBtn = document.createElement("button");
   hearRhythmBtn.type = "button";
