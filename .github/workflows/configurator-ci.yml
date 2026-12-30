@@ -1,0 +1,49 @@
+# Reviews a configurator change before it can reach main and the live site:
+# Rob's unit tests (tests/*.test.ts read by node --test, which needs Node 23+
+# to import .ts, so Node 26 like his mise.toml), astro's type check, and the
+# two scripts the Pages workflow runs to put the configurator at /flasher/.
+# The Pages workflow itself only runs on main, so this is the one pull request
+# check we have; it builds the whole site without deploying anything.
+name: Configurator CI
+
+on:
+  pull_request:
+    paths:
+      - configurator/**
+      - web/**
+      - scripts/build_configurator.sh
+      - scripts/build_site.py
+      - CHANGELOG.md
+      - .github/workflows/pages.yml
+      - .github/workflows/configurator-ci.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: Configurator's own tests and type check
+        working-directory: configurator
+        run: |
+          npm ci
+          npm test
+          npm run typecheck
+      - name: Build the configurator for the site
+        run: ./scripts/build_configurator.sh
+      - name: Build the Pages site
+        run: |
+          pip install markdown-it-py
+          python3 scripts/build_site.py _site
+      - name: What the site ends up holding
+        run: |
+          test -f _site/flasher/index.html
+          test -f _site/flasher/uploader.html
+          test -f _site/flasher/changelog.html
+          ls _site _site/flasher | head -40
+          echo "_site/flasher is the configurator, plus web/'s legacy updater pages."
