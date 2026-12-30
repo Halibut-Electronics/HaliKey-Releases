@@ -4,9 +4,16 @@
 
     python3 scripts/build_site.py OUT [RELEASES]
 
+Run scripts/build_configurator.sh first: it builds configurator/dist, which
+this script copies into /flasher/.  dist is built, not tracked, so it is
+copied with a plain directory copy, unlike everything else here.
+
 OUT, made fresh (everything in it is public):
     /                   docs/
-    /flasher/           web/ (but its README): the firmware updater
+    /flasher/           configurator/dist (the configurator, which replaced
+                        web/index.html), then web/ over it (its README and
+                        index are skipped: the legacy updater pages and
+                        branding stay served at the same paths), then:
         changelog.html          CHANGELOG.md
         built.js                the latest release's name, for the updater page
         firmware-current.uf2    the latest release's firmware, for the browser
@@ -100,7 +107,13 @@ def main():
 
     copy_tracked("docs", out)
     flasher = os.path.join(out, "flasher")
-    copy_tracked("web", flasher, skip=("README.md",))
+    dist = os.path.join(ROOT, "configurator", "dist")
+    if not os.path.isfile(os.path.join(dist, "index.html")):
+        sys.exit("configurator/dist is not built: run scripts/build_configurator.sh first")
+    shutil.copytree(dist, flasher)
+    # The legacy updater pages stay served; the configurator's own index.html
+    # replaces web/index.html, the old updater's link page.
+    copy_tracked("web", flasher, skip=("README.md", "index.html"))
 
     md = MarkdownIt("commonmark", {"html": True})
     with open(os.path.join(flasher, "changelog.html"), "w") as f:

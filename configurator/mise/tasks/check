@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Run type checks, unit tests, and Astro production build"
+#MISE depends=["lint", "test", "build"]
+set -euo pipefail

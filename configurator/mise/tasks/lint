@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Run Astro and TypeScript type checks"
+set -euo pipefail
+
+npm run typecheck
