@@ -81,7 +81,12 @@
       <h2 id="flasher-title">HaliKey Firmware Updater</h2>
       <p class="small muted" id="flasher-subtitle">One unified <code>.uf2</code> works on HaliKey MIDI, MIDI+, and Pro.</p>
     </div>
-    <a class="btn btn-ghost btn-sm" href="https://halibut-electronics.github.io/HaliKey-Releases/flasher/" target="_blank" rel="noopener">Standalone Updater ↗</a>
+    <!-- The page we shipped before this one: it writes to the bootloader drive
+         through the browser instead of the folder picker, so it is the path for
+         Firefox and Safari.  Relative, and flasher_modal.ts points it at
+         wherever this site's flasher is served. -->
+    <a class="btn btn-ghost btn-sm" id="flasher-standalone-updater" href="uploader.html" target="_blank" rel="noopener"
+       title="The updater page we used before this one: it needs no folder picker, so it works in Firefox and Safari.">Standalone Updater ↗</a>
   </div>
 
   <div class="flasher-steps">

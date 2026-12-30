@@ -186,7 +186,10 @@ export async function pickAndEnterBootselStandalone({ onLog = null, showAllPorts
  */
 export async function pickBootloaderDrive({ onLog = null } = {}) {
   if (!isFlasherSupported()) {
-    throw new Error("Picking a USB drive requires Chrome or Edge (File System Access API).");
+    throw new Error(
+      "Picking a USB drive needs the File System Access API (Chrome, Edge, Brave). " +
+        "In Firefox or Safari, use the Standalone Updater link above, or Download the .uf2 and copy it onto the RPI-RP2 / RP2350 drive yourself.",
+    );
   }
   const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
   let verified = false;

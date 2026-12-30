@@ -423,6 +423,12 @@ export function initFlasherModal(deps: FlasherModalDeps) {
     const targetUrl = getCurrentUf2Url();
     syncDirectLinks(targetUrl);
 
+    // Rob's page linked this at our old flasher landing page, which is now this
+    // page: send it to the legacy updater that stays served beside us instead.
+    const standalone = $("flasher-standalone-updater") as HTMLAnchorElement | null;
+    const base = deps.releaseRegistry?.flasherBaseUrl;
+    if (standalone && base) standalone.href = `${base}/uploader.html`;
+
     const supported = isFlasherSupported();
     const step2Title = $("flasher-step-2-title");
     step2Title.textContent = "";

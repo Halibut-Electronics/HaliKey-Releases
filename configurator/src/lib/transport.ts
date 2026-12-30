@@ -305,7 +305,7 @@ export class WebSerialTransport extends BaseTransport {
 
   async connect({ showAllPorts = false, port: existingPort = null } = {}) {
     if (!isWebSerialSupported()) {
-      throw new Error("WebSerial is not available in this browser. Use Chrome or Edge on desktop.");
+      throw new Error("WebSerial is not available in this browser. Use Chrome or Edge, or Firefox 151 or newer, on a desktop.");
     }
     const options = showAllPorts
       ? {}
