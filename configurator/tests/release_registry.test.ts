@@ -2,13 +2,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { getDeviceSettingDefs } from "../src/lib/model.ts";
-import { ReleaseRegistry, compareFirmwareVersions } from "../src/lib/release_registry.ts";
+import { ReleaseRegistry, compareFirmwareVersions, firmwareReleaseName } from "../src/lib/release_registry.ts";
 
 test("compareFirmwareVersions orders YYYY-MM-DD.N strings accurately", () => {
   assert.ok(compareFirmwareVersions("2026-12-17.0", "2027-01-05.0") < 0);
   assert.ok(compareFirmwareVersions("2027-01-05.1", "2027-01-05.0") > 0);
   assert.equal(compareFirmwareVersions("2026-12-17.0", "2026-12-17.0"), 0);
   assert.equal(compareFirmwareVersions("legacy-midi", "2026-12-17.0"), null);
+});
+
+// /status and /show report git describe, not the release name: every board in
+// the field says "2026-12-29.2-0-g2a9fcc3".  Versions that do not compare equal
+// to their release name turn off the update notice and make the updater use a
+// 1200-bps touch the firmware never implemented instead of /bootsel.
+test("compareFirmwareVersions reads what a board reports, not only a release name", () => {
+  assert.equal(compareFirmwareVersions("2026-12-29.2-0-g2a9fcc3", "2026-12-29.2"), 0);
+  assert.ok(compareFirmwareVersions("2026-12-29.2-3-g2ea8b7f-dirty", "2026-12-29.2") > 0);
+  assert.ok(compareFirmwareVersions("2026-12-29.2-0-g2a9fcc3", "2026-12-21.0") > 0);
+  assert.ok(compareFirmwareVersions("2026-12-21.0", "2026-12-29.2-0-g2a9fcc3") < 0);
+  assert.equal(firmwareReleaseName("2026-12-29.2-3-g2ea8b7f-dirty"), "2026-12-29.2");
+  assert.equal(firmwareReleaseName("2026-12-29.2-rc1"), null);  // a shape we do not ship: stay strict
+  assert.equal(firmwareReleaseName("legacy-midi"), null);
+  assert.equal(compareFirmwareVersions("legacy-midi", "2026-12-29.2-0-g2a9fcc3"), null);
 });
 
 test("ReleaseRegistry fetches remote index.json and per-version schema.json, caching results", async () => {

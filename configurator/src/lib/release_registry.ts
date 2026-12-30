@@ -79,18 +79,44 @@ export function normalizeReleaseBaseUrl(url) {
 }
 
 /**
- * Compare two YYYY-MM-DD.N firmware version strings.
+ * The firmware's `/status` and `/show` report `git describe` output, not the
+ * release name: "2026-12-29.2-0-g2a9fcc3" on a board running the release
+ * itself, "2026-12-29.2-3-g2ea8b7f-dirty" three commits past it with
+ * uncommitted changes.  Strip that build suffix, so the release name is what
+ * gets compared and looked up in the release tree.  The commits-past-the-tag
+ * count still separates two builds of one release.
+ */
+const VERSION_RE = /^(\d{4})-(\d{2})-(\d{2})(?:\.(\d+))?(?:-(\d+)-g[0-9a-f]+)?(?:-dirty)?$/i;
+
+export function parseFirmwareVersion(raw) {
+  const m = VERSION_RE.exec(String(raw || "").trim());
+  if (!m) return null;
+  return {
+    year: Number(m[1]),
+    month: Number(m[2]),
+    day: Number(m[3]),
+    point: Number(m[4] || 0),
+    commitsPastTag: Number(m[5] || 0),
+    releaseName: `${m[1]}-${m[2]}-${m[3]}${m[4] === undefined ? "" : `.${m[4]}`}`,
+  };
+}
+
+/** The release name a firmware version string belongs to, or null. */
+export function firmwareReleaseName(raw) {
+  return parseFirmwareVersion(raw)?.releaseName || null;
+}
+
+/**
+ * Compare two firmware version strings: a release name (YYYY-MM-DD.N), or what
+ * a board reports (that plus -<n>-g<sha>[-dirty]).
  * Returns >0 if a > b, <0 if a < b, 0 if equal, or null if non-comparable.
  */
 export function compareFirmwareVersions(a, b) {
-  const re = /^(\d{4})-(\d{2})-(\d{2})(?:\.(\d+))?$/;
-  const ma = re.exec(String(a || "").trim());
-  const mb = re.exec(String(b || "").trim());
-  if (!ma || !mb) return null;
-  for (let i = 1; i <= 4; i++) {
-    const na = Number(ma[i] || 0);
-    const nb = Number(mb[i] || 0);
-    if (na !== nb) return na - nb;
+  const va = parseFirmwareVersion(a);
+  const vb = parseFirmwareVersion(b);
+  if (!va || !vb) return null;
+  for (const key of ["year", "month", "day", "point", "commitsPastTag"]) {
+    if (va[key] !== vb[key]) return va[key] - vb[key];
   }
   return 0;
 }
@@ -247,12 +273,15 @@ export class ReleaseRegistry {
   /**
    * Resolve schema & optional simulator artifacts for a specific firmware version.
    * Tries <releaseBaseUrl>/<version>/schema.json first, then falls back to bundled.
+   * A board reports "2026-12-29.2-0-g2a9fcc3", so the release name inside it is
+   * what the release tree and the bundled schemas are looked up by.
    */
   async resolveRelease(version, { legacy = false } = {}) {
     const isLegacy = legacy || version === "legacy-midi" || version === "original-midi";
     const requested = isLegacy
       ? "original-midi"
       : (String(version || "").trim() || DEFAULT_FIRMWARE_VERSION);
+    const lookup = firmwareReleaseName(requested) || requested;
     if (this._schemaCache.has(requested)) {
       const cached = this._schemaCache.get(requested);
       const compareVer = cached.source === "bundled-fallback" ? cached.requestedVersion : cached.resolvedVersion;
@@ -263,7 +292,7 @@ export class ReleaseRegistry {
 
     // Try remote release tree first for non-legacy versions
     if (!isLegacy && this.fetchImpl) {
-      const url = `${this.releaseBaseUrl}/${encodeURIComponent(requested)}/schema.json`;
+      const url = `${this.releaseBaseUrl}/${encodeURIComponent(lookup)}/schema.json`;
       try {
         const res = await this.fetchImpl(url, { cache: "no-cache" });
         if (res.ok) {
@@ -288,8 +317,8 @@ export class ReleaseRegistry {
     }
 
     // Exact bundled match?
-    if (BUNDLED_RELEASES[requested]) {
-      const schema = BUNDLED_RELEASES[requested];
+    if (BUNDLED_RELEASES[lookup]) {
+      const schema = BUNDLED_RELEASES[lookup];
       const entry = {
         requestedVersion: requested,
         resolvedVersion: schema.version,
@@ -309,7 +338,7 @@ export class ReleaseRegistry {
       requestedVersion: requested,
       resolvedVersion: fallback.version,
       source: "bundled-fallback",
-      url: `${this.releaseBaseUrl}/${encodeURIComponent(requested)}/schema.json`,
+      url: `${this.releaseBaseUrl}/${encodeURIComponent(lookup)}/schema.json`,
       schema: fallback,
       updateAvailable: this._isOlderThanLatest(requested),
       latestVersion: this._latestVersion,
