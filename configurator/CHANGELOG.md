@@ -2,6 +2,19 @@
 
 This site deploys continuously from `main` without versioned releases. Notable user-facing changes are recorded below by date (newest first).
 
+## 2027-01-01
+
+### Changed
+
+- **The firmware updater is a top-level tool:** an **Update Firmware** button in the header beside Configurator & Presets and Interactive Simulator, reachable from every page, and a card of its own on the start page — you no longer pick a device type first, and it is no longer a text link buried among others.
+- **Updating firmware is two steps in every browser:** reboot your HaliKey into its bootloader, then put `firmware-current.uf2` onto the drive it mounts (`RPI-RP2` for MIDI/MIDI+, `RP2350` for Pro). Where the page can pick the drive it flashes in one click; where it cannot, the download is step 2. No browser-capability messages.
+- **Header mark:** Halibut's fish is now ink rather than brand sky, so it reads white on the dark header and follows the header if it ever goes light.
+- **CW messages:** the messages card now says what the limit is — 111 characters each, any number of words.
+
+### Fixed
+
+- **Saving a filled-in CW message no longer stops with `ERROR: too many parameters`.** Messages are written quoted, exactly as `/dump` emits them, so the console's eight-argument limit cannot cut a message short; a message containing a `"` — which a HaliKey cannot store at all — is explained instead of failing at the device.
+
 ## 2026-12-29
 
 ### Changed
