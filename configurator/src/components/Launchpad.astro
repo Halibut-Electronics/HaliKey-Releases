@@ -32,8 +32,8 @@ const midiGuide = DEVICE_CATALOG.midi;
     </div>
 
     <div id="launch-browser-note" class="alert" hidden>
-      <strong>Direct USB setup requires Chrome or Edge on desktop.</strong>
-      <div>You can still pick your model below to browse wiring guides, build offline <code>/dump</code> presets, or play with the Interactive Simulator.</div>
+      <strong>This browser can't reach a USB device from a web page.</strong>
+      <div>Everything else here works: pick your model below to browse the wiring guides, build offline <code>/dump</code> presets, or play with the Interactive Simulator. Updating firmware works too — reboot your HaliKey into its bootloader (hold BOOTSEL while you plug in) and write the <code>.uf2</code> onto the drive it mounts.</div>
     </div>
 
     <details class="usb-opts-details" id="launch-usb-opts">
@@ -49,6 +49,29 @@ const midiGuide = DEVICE_CATALOG.midi;
 
     <p id="launch-conn-status" class="status-msg" role="status"></p>
     <p id="launch-conn-error" class="error-msg" role="alert"></p>
+  </section>
+
+  <!-- The updater is a top-level tool, not a link that only appears once you
+       have picked a device: Mark, 2027-01-01 ("I want the flasher to be a
+       top-level tool, next to 'Configurator & Presets' and 'Interactive
+       Simulator' … I want it to be much easier to find.").  Same card shape
+       and weight as the one above it; the header's Update Firmware button
+       opens the same dialog from any view. -->
+  <section class="card launch-connect-card launch-flasher-card" aria-labelledby="launch-flasher-h">
+    <div class="launch-connect-top">
+      <div>
+        <h2 id="launch-flasher-h">Update your firmware</h2>
+        <p class="small muted">
+          Two steps: reboot your HaliKey into its bootloader, then write <code>firmware-current.uf2</code>
+          onto the drive it mounts — <code>RPI-RP2</code> for MIDI and MIDI+, <code>RP2350</code> for Pro.
+          One firmware covers all three, and your settings stay as they are.
+          HaliKey Serial has no firmware to upgrade.
+        </p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-secondary btn-lg" id="btn-launch-flasher-card">Update Firmware…</button>
+      </div>
+    </div>
   </section>
 
   <section class="card launch-saved-shelf" id="launchpad-saved-shelf" hidden aria-label="Your saved presets">

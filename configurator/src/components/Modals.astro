@@ -82,13 +82,13 @@
       <h2 id="flasher-title">HaliKey Firmware Updater</h2>
       <p class="small muted" id="flasher-subtitle">One unified <code>.uf2</code> works on HaliKey MIDI, MIDI+, and Pro. HaliKey Serial does not have firmware to upgrade.</p>
     </div>
-    <!-- The page we shipped before this one.  It writes to the bootloader drive
-         the same way this one does (the browser's File System Access API), so it
-         is a fallback for this page, not a way around that API: Firefox and
-         Safari cannot write the drive from either page.  Relative, and
-         flasher_modal.ts points it at wherever this site's flasher is served. -->
+    <!-- The page we shipped before this one, still published beside it, for
+         anyone who wants that page.  It writes to the bootloader drive the same
+         way this one does, so it is a different page, not a way around anything.
+         Relative, and flasher_modal.ts points it at wherever this site's flasher
+         is served. -->
     <a class="btn btn-ghost btn-sm" id="flasher-standalone-updater" href="uploader.html" target="_blank" rel="noopener"
-       title="The updater page we shipped before this one, still published. It picks the drive the same way, so it also needs Chrome or Edge.">Standalone Updater ↗</a>
+       title="The updater page we shipped before this one, still published.">Standalone Updater ↗</a>
   </div>
 
   <div class="flasher-steps">
@@ -107,7 +107,7 @@
 
     <div class="flasher-step" id="flasher-step-2">
       <div class="flasher-step-head">
-        <strong id="flasher-step-2-title">2. Pick Bootloader Drive &amp; Flash Firmware (<code>.uf2</code>)</strong>
+        <strong id="flasher-step-2-title">2. Put <code>firmware-current.uf2</code> on the Bootloader Drive</strong>
         <!-- Re-fetch sits with the badge because it refreshes what the badge
              reports — the file's size, chip families and SHA-256 — not the
              drive in step 2.  It also stays reachable in browsers with no
@@ -118,44 +118,24 @@
         </span>
       </div>
 
-      <div id="flasher-fs-unsupported" hidden>
-        <div class="alert alert-warning" style="margin-bottom: 0.65rem;">
-          <strong>Direct drive picker unavailable in this browser</strong>
-          <div class="small">
-            <code>showDirectoryPicker</code> is disabled by default in <strong>Brave</strong>, Safari, and Firefox (in Brave, enabling <code>brave://flags/#file-system-access-api</code> unlocks 1-click writing).
-            The Standalone Updater link above writes the drive the same way, so it needs Chrome or Edge too — in this browser, download the <code>.uf2</code> and copy it onto the drive yourself.
-            Step 1 still works here: Web Serial is available, so we can still reboot your HaliKey into BOOTSEL.
-          </div>
-        </div>
-        <div class="row" style="margin-bottom: 0.5rem;">
-          <a
-            class="btn btn-primary btn-sm"
-            id="link-flasher-direct-uf2"
-            href="https://halibut-electronics.github.io/HaliKey-Releases/flasher/firmware-current.uf2"
-            download="firmware-current.uf2"
-          >Download firmware-current.uf2</a>
-        </div>
-        <p class="small muted" style="margin: 0;">
-          Tip: <strong>Right-click → Save Link As…</strong> to save straight onto the <code>RPI-RP2</code> / <code>RP2350</code> drive in the Save dialog, or drag the downloaded <code>.uf2</code> onto the drive in Finder / File Explorer — your HaliKey will flash and reboot automatically.
-        </p>
+      <p class="small muted" id="flasher-drive-hint">
+        Step 1 mounts your HaliKey as a USB drive: <code>RPI-RP2</code> for MIDI and MIDI+, <code>RP2350</code> for Pro.
+        Put the <code>.uf2</code> on that drive and your HaliKey flashes and restarts by itself.
+      </p>
+      <div class="row" id="flasher-drive-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-flasher-pick-and-flash" disabled>Loading firmware…</button>
+        <a
+          class="btn btn-secondary btn-sm"
+          id="btn-flasher-download"
+          href="https://halibut-electronics.github.io/HaliKey-Releases/flasher/firmware-current.uf2"
+          download="firmware-current.uf2"
+        >Download firmware-current.uf2</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-flasher-local-uf2">Use local .uf2…</button>
+        <input type="file" id="file-flasher-uf2" accept=".uf2" hidden />
       </div>
-
-      <div id="flasher-fs-supported">
-        <p class="small muted" id="flasher-drive-hint">
-          Select the root of the <code>RPI-RP2</code> (MIDI/MIDI+) or <code>RP2350</code> (Pro) drive that appeared. We verify <code>INFO_UF2.TXT</code> and chip family, then write the verified <code>.uf2</code> immediately.
-        </p>
-        <div class="row" id="flasher-drive-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-flasher-pick-and-flash" disabled>Loading firmware…</button>
-          <a
-            class="btn btn-secondary btn-sm"
-            id="btn-flasher-download"
-            href="https://halibut-electronics.github.io/HaliKey-Releases/flasher/firmware-current.uf2"
-            download="firmware-current.uf2"
-          >Download .uf2</a>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-flasher-local-uf2">Use local .uf2…</button>
-          <input type="file" id="file-flasher-uf2" accept=".uf2" hidden />
-        </div>
-      </div>
+      <p class="small muted" id="flasher-copy-hint" hidden>
+        Save the <code>.uf2</code> onto that drive: Right-click → Save Link As… onto the drive, or download it and drag it onto the drive.
+      </p>
     </div>
   </div>
 

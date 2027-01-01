@@ -42,6 +42,15 @@ const site = getBuildSiteConfig();
       <button type="button" class="tab-btn" id="tab-simulator" data-view="simulator" aria-pressed="false">
         Interactive Simulator
       </button>
+      <!-- The updater is a top-level tool too (Mark, 2027-01-01: "I want the
+           flasher to be a top-level tool, next to 'Configurator & Presets' and
+           'Interactive Simulator' … It's hard to find.").  It opens a dialog
+           rather than switching views, so it gets no data-view and no
+           aria-pressed, and a border instead of the active-tab fill. -->
+      <button type="button" class="tab-btn tab-btn-flasher" id="btn-header-flasher"
+              title="Update your HaliKey's firmware: reboot it to the bootloader, then write the .uf2">
+        Update Firmware
+      </button>
     </nav>
 
     <div class="header-actions">

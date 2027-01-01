@@ -4,14 +4,18 @@ Since 2026-12-30 the configurator (`configurator/`, built by
 `scripts/build_configurator.sh`) is the flasher page: its `index.html` is
 served at `flasher/`, and its own Firmware Update feature is the primary way
 to flash.  These pages stay published at the same paths as a fallback for that
-page: `uploader.html`, `just_boot.html` and `branding.js`.  They are not a
-Firefox or Safari path: `uploader.html` writes the bootloader drive with the
-browser's File System Access API (`showDirectoryPicker`), exactly like the
-configurator does, so it needs Chrome or Edge too — in Firefox neither page can
-write the drive, and the customer downloads the `.uf2` and copies it onto the
-drive.  `web/index.html`, the old updater's link page, is not published any
-more: the configurator's page took its place.  Don't delete the others until a
-browser session has proved the configurator's updater on both chips.
+page: `uploader.html`, `just_boot.html` and `branding.js`.  They are not a way
+around anything: `uploader.html` writes the bootloader drive with the browser's
+File System Access API (`showDirectoryPicker`), exactly like the configurator
+does, so whichever page the customer is on, the process is the same two steps
+— reboot the HaliKey into its bootloader, then get `firmware-current.uf2` onto
+the `RPI-RP2` / `RP2350` drive it mounts.  Where a page can pick the drive it
+writes it in one click; where it cannot, the customer downloads the `.uf2` and
+copies it onto the drive.  Mark proved that process end to end on Firefox and
+on non-snap Chromium, 2027-01-01.  `web/index.html`, the old updater's link
+page, is not published any more: the configurator's page took its place.  Don't
+delete the others until a browser session has proved the configurator's updater
+on both chips.
 
 The pages below are published in `flasher/` on GitHub Pages
 (halibut-electronics.github.io/HaliKey-Releases/flasher/) by the Pages

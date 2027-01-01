@@ -541,7 +541,10 @@ $("btn-launch-reconnect").addEventListener("click", () => configurator.reconnect
 $("btn-workspace-serial-connect").addEventListener("click", () => configurator.connectUsb({ fromLaunchpad: false }));
 $("btn-launch-import-dump").addEventListener("click", () => configurator.openImportDump());
 $("btn-launch-flasher").addEventListener("click", () => configurator.openFlasher());
+$("btn-launch-flasher-card").addEventListener("click", () => configurator.openFlasher());
 $("btn-launch-flasher-inline").addEventListener("click", () => configurator.openFlasher());
+// Top-level updater entry in the header, next to the two view tabs (Mark).
+$("btn-header-flasher").addEventListener("click", () => configurator.openFlasher());
 
 // Keep Launchpad & Workspace "Show all serial ports" checkboxes synced
 $("chk-launch-all-ports").addEventListener("change", (e) => {

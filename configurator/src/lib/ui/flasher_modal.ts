@@ -321,14 +321,11 @@ export function initFlasherModal(deps: FlasherModalDeps) {
 
   function syncDirectLinks(url: string) {
     const filename = getFilenameFromUrl(url);
-    for (const id of ["link-flasher-direct-uf2", "btn-flasher-download"]) {
-      const link = $(id) as HTMLAnchorElement | null;
-      if (!link) continue;
-      link.href = url;
-      link.download = filename;
-    }
-    const direct = $("link-flasher-direct-uf2") as HTMLAnchorElement | null;
-    if (direct) direct.textContent = `Download ${filename}`;
+    const link = $("btn-flasher-download") as HTMLAnchorElement | null;
+    if (!link) return;
+    link.href = url;
+    link.download = filename;
+    link.textContent = `Download ${filename}`;
   }
 
   function setUf2Badge(text: string, className: string) {
@@ -347,6 +344,18 @@ export function initFlasherModal(deps: FlasherModalDeps) {
     const supported = isFlasherSupported();
     const btn = $("btn-flasher-pick-and-flash");
     if (!btn) return;
+    // One process whatever the browser: reboot to the bootloader, then get the
+    // .uf2 onto the drive it mounts.  Where this page can pick the drive itself
+    // it does, and the download is the alternative; where it cannot, the
+    // download is the process and says so by being the primary button.  We do
+    // not explain why, and we do not name browsers.
+    btn.hidden = !supported;
+    const local = $("btn-flasher-local-uf2");
+    if (local) local.hidden = !supported;
+    const copyHint = $("flasher-copy-hint");
+    if (copyHint) copyHint.hidden = supported;
+    const link = $("btn-flasher-download") as HTMLAnchorElement | null;
+    if (link) link.className = supported ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm";
     if (isFlashing) {
       btn.disabled = true;
       btn.textContent = "Flashing…";
@@ -429,21 +438,13 @@ export function initFlasherModal(deps: FlasherModalDeps) {
     const base = deps.releaseRegistry?.flasherBaseUrl;
     if (standalone && base) standalone.href = `${base}/uploader.html`;
 
-    const supported = isFlasherSupported();
-    const step2Title = $("flasher-step-2-title");
-    step2Title.textContent = "";
-    const step2Code = document.createElement("code");
-    step2Code.textContent = ".uf2";
-    step2Title.append(
-      document.createTextNode(supported ? "2. Pick Bootloader Drive & Flash Firmware (" : "2. Download & Copy Firmware ("),
-      step2Code,
-      document.createTextNode(")"),
-    );
-    $("flasher-fs-unsupported").hidden = supported;
-    $("flasher-fs-supported").hidden = !supported;
-    if (!supported) {
-      logFlasher("Direct drive picker (showDirectoryPicker) is disabled in this browser. Use the direct download link in Step 2 (or Right-click → Save Link As… straight onto RPI-RP2 / RP2350).");
-    }
+    // Step 2 is the same two steps whatever the browser is (Mark, 2027-01-01:
+    // "Get rid of the 'Direct drive picker unavailable in this browser'
+    // message … Don't tell them why it's different than Chrome, that doesn't
+    // matter to them.  It just confuses them.").  updateFlasherButtons drops
+    // the picker where this page can't pick the drive, and makes the download
+    // the primary button there; nothing says why.
+    updateFlasherButtons();
 
     $("dialog-firmware-flasher").showModal();
     if (!flasherUf2 || flasherUf2SourceUrl !== targetUrl) {
@@ -460,7 +461,9 @@ export function initFlasherModal(deps: FlasherModalDeps) {
     if (isFlashing) e.preventDefault();
   });
   $("dialog-firmware-flasher").addEventListener("close", stopRebootWatcher);
-  $("btn-intro-flasher").addEventListener("click", open);
+  // The old buried text link ("Firmware Updater", among the page-intro links)
+  // is gone: the updater is top-level now — the header's Update Firmware
+  // button (app.ts) and the card on the start page.
   $("btn-open-flasher").addEventListener("click", open);
   $("btn-flasher-close").addEventListener("click", () => {
     if (!isFlashing) $("dialog-firmware-flasher").close();
@@ -561,7 +564,6 @@ export function initFlasherModal(deps: FlasherModalDeps) {
     startRebootWatcher("manual-download");
   }
 
-  $("link-flasher-direct-uf2").addEventListener("click", onDirectDownloadClick);
   $("btn-flasher-download").addEventListener("click", onDirectDownloadClick);
 
   $("btn-flasher-local-uf2").addEventListener("click", () => $("file-flasher-uf2").click());
