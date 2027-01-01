@@ -184,6 +184,13 @@ a:hover { text-decoration: underline; }
   align-items: center;
 }
 
+/* Halibut Electronics' own fish, for official builds (Header.astro). */
+.brand-fish-img {
+  height: 20px;
+  width: auto;
+  display: block;
+}
+
 .brand-title-row {
   display: flex;
   flex-wrap: wrap;
@@ -1627,10 +1634,21 @@ body.has-sticky-save-bar .app-shell {
   height: 112px;
   overflow: hidden;
 }
-.launch-model-thumb svg {
+.launch-model-thumb svg,
+.launch-model-thumb .launch-model-art {
   width: 100%;
   height: 100%;
   max-width: 224px;
+  display: block;
+}
+/* Real product photos (public/assets/devices/): fill the thumb, cropping the
+   middle of the frame, which is where each photo puts the box. */
+.launch-model-thumb img {
+  width: 100%;
+  height: 100%;
+  max-width: 224px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
   display: block;
 }
 .launch-model-title {

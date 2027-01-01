@@ -9,6 +9,14 @@ export type ConfigurableDeviceId = "pro" | "midi-plus" | "midi";
 export interface DeviceVisualRefs {
   readonly oblique: string;
   readonly panelKind: DeviceId;
+  /**
+   * Real product photo, served from `public/assets/devices/` (so `${base}assets/devices/...`).
+   * The cards show this when present and fall back to `oblique` when a model has no
+   * photo of its own yet.
+   */
+  readonly photo?: string;
+  /** What the photo shows, for its alt text. */
+  readonly photoCaption?: string;
 }
 
 export interface DeviceCatalogEntry {

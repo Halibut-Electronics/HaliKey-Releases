@@ -65,6 +65,34 @@ mise run check
 - [Hardware Bring-Up & Live WebSerial Integration Guide](docs/HARDWARE_INTEGRATION.md) — what is real vs. simulated today, how to capture bench transcripts, and how to verify live hardware I/O.
 - [Halibut Electronics Site Integration & Deployment Guide](docs/SITE_INTEGRATION.md) — how to host on `static.electronics.halibut.com` or GitHub Pages, embed/link from `electronics.halibut.com`, and swap production branding & firmware links.
 
+## Branding assets
+
+Official builds (`PUBLIC_IS_OFFICIAL=true`, which `scripts/build_configurator.sh`
+sets for our Pages site) use Halibut Electronics' own art; unofficial builds fall
+back to Rob's placeholders, so a fork cannot look like ours:
+
+| | Official | Unofficial |
+| --- | --- | --- |
+| Header mark | `public/assets/logo-halibut-fish.png` | drawn fish, inline SVG in `components/Header.astro` |
+| Favicon | `public/assets/favicon-official.png` (64) + `apple-touch-icon.png` (180) | `public/assets/favicon.svg` |
+| Share card | `public/assets/og-card-official.png` | `public/assets/og-card.png` |
+| Device photos | `public/assets/devices/{pro,midi,serial}.jpg` | the same photos |
+
+Where they came from, and what is still owed to Mark:
+
+- The fish mark and the favicon were made from `cropped-Fish-512x512-clear.gif`
+  on electronics.halibut.com (512 px, 1-bit transparency) — not from a master
+  file.  Tinted to the brand sky (`#4fc3f7`) for the header, and set into the
+  navy/green badge shape for the favicon.  A vector (SVG) or a print-resolution
+  PNG with real alpha would replace both; `og-card-official.png` still carries
+  Rob's drawn fish and should be rebuilt from the same master.
+- The device photos are copies of Mark's own bench photos from
+  `HaliKey-Firmware/user-guides/Images/` — `HaliKey Pro On Top-1024px.JPG`,
+  `HaliKey-MIDI-USB-End-640px.JPG`, `Serial Front Right 640px.JPG` — the same
+  three the user guides caption HaliKey Pro, HaliKey MIDI and HaliKey Serial.
+  Resized to 640 px wide.  HaliKey MIDI+ has no photo of its own, so its card
+  keeps the line drawing.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

@@ -26,7 +26,9 @@
   "hasMessages": true,
   "visuals": {
     "oblique": "midi-oblique.svg",
-    "panelKind": "midi"
+    "panelKind": "midi",
+    "photo": "midi.jpg",
+    "photoCaption": "HaliKey MIDI in its black case, USB-C end"
   },
   "digitalInputs": ["paddle-tip", "paddle-ring"],
   "knobInputs": [],

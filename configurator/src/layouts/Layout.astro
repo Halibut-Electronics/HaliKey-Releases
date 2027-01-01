@@ -35,7 +35,8 @@ const ogDesc = site.isOfficial
   <title>{title}</title>
   <meta name="description" content={metaDesc} />
   <meta name="theme-color" content="#000e38" />
-  <link rel="icon" type="image/svg+xml" href={`${base}assets/favicon.svg`} />
+  <link rel="icon" type={site.isOfficial ? "image/png" : "image/svg+xml"} href={`${base}assets/${site.isOfficial ? "favicon-official.png" : "favicon.svg"}`} />
+  {site.isOfficial && <link rel="apple-touch-icon" href={`${base}assets/apple-touch-icon.png`} />}
   <link rel="canonical" href={site.siteUrl} />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={ogSiteName} />
