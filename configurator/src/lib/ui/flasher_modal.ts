@@ -417,7 +417,7 @@ export function initFlasherModal(deps: FlasherModalDeps) {
       verCode,
       document.createTextNode(" — one "),
       uf2Code,
-      document.createTextNode(" works on HaliKey MIDI, MIDI+, and Pro."),
+      document.createTextNode(" works on HaliKey MIDI, MIDI+, and Pro. HaliKey Serial does not have firmware to upgrade."),
     );
 
     const targetUrl = getCurrentUf2Url();

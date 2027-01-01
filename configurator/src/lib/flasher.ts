@@ -143,7 +143,7 @@ function createSerialReconnectWatcher(timeoutMs, sinceMs) {
  */
 export async function pickAndEnterBootselStandalone({ onLog = null, showAllPorts = false } = {}) {
   if (typeof navigator === "undefined" || !navigator.serial) {
-    throw new Error("WebSerial is required to reboot into bootloader mode (use Chrome or Edge).");
+    throw new Error("WebSerial is required to reboot into bootloader mode (use Chrome or Edge, or Firefox 151 or newer).");
   }
   onLog?.("Select your HaliKey serial port in the browser dialog…");
   const options = showAllPorts
@@ -188,7 +188,8 @@ export async function pickBootloaderDrive({ onLog = null } = {}) {
   if (!isFlasherSupported()) {
     throw new Error(
       "Picking a USB drive needs the File System Access API (Chrome, Edge, Brave). " +
-        "In Firefox or Safari, use the Standalone Updater link above, or Download the .uf2 and copy it onto the RPI-RP2 / RP2350 drive yourself.",
+        "In Firefox or Safari, download the .uf2 and copy it onto the RPI-RP2 / RP2350 drive yourself — " +
+        "the Standalone Updater page writes the drive the same way, so it needs this API too.",
     );
   }
   const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });

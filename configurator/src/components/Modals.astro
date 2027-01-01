@@ -68,6 +68,7 @@
   <div class="row spread">
     <button type="button" class="btn btn-ghost" id="btn-export-dump-close">Close</button>
     <div class="row">
+      <span class="small muted" id="export-dump-filename"></span>
       <button type="button" class="btn btn-secondary" id="btn-export-dump-copy">Copy commands</button>
       <button type="button" class="btn btn-primary" id="btn-export-dump-download">Download .txt</button>
     </div>
@@ -79,14 +80,15 @@
   <div class="row spread">
     <div>
       <h2 id="flasher-title">HaliKey Firmware Updater</h2>
-      <p class="small muted" id="flasher-subtitle">One unified <code>.uf2</code> works on HaliKey MIDI, MIDI+, and Pro.</p>
+      <p class="small muted" id="flasher-subtitle">One unified <code>.uf2</code> works on HaliKey MIDI, MIDI+, and Pro. HaliKey Serial does not have firmware to upgrade.</p>
     </div>
-    <!-- The page we shipped before this one: it writes to the bootloader drive
-         through the browser instead of the folder picker, so it is the path for
-         Firefox and Safari.  Relative, and flasher_modal.ts points it at
-         wherever this site's flasher is served. -->
+    <!-- The page we shipped before this one.  It writes to the bootloader drive
+         the same way this one does (the browser's File System Access API), so it
+         is a fallback for this page, not a way around that API: Firefox and
+         Safari cannot write the drive from either page.  Relative, and
+         flasher_modal.ts points it at wherever this site's flasher is served. -->
     <a class="btn btn-ghost btn-sm" id="flasher-standalone-updater" href="uploader.html" target="_blank" rel="noopener"
-       title="The updater page we used before this one: it needs no folder picker, so it works in Firefox and Safari.">Standalone Updater ↗</a>
+       title="The updater page we shipped before this one, still published. It picks the drive the same way, so it also needs Chrome or Edge.">Standalone Updater ↗</a>
   </div>
 
   <div class="flasher-steps">
@@ -106,7 +108,14 @@
     <div class="flasher-step" id="flasher-step-2">
       <div class="flasher-step-head">
         <strong id="flasher-step-2-title">2. Pick Bootloader Drive &amp; Flash Firmware (<code>.uf2</code>)</strong>
-        <span class="badge" id="flasher-uf2-badge">Loading…</span>
+        <!-- Re-fetch sits with the badge because it refreshes what the badge
+             reports — the file's size, chip families and SHA-256 — not the
+             drive in step 2.  It also stays reachable in browsers with no
+             folder picker, where the row below is hidden. -->
+        <span class="row" style="gap: 8px;">
+          <span class="badge" id="flasher-uf2-badge">Loading…</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-flasher-refetch" title="Fetch the current release again and re-check its SHA-256">Re-fetch latest</button>
+        </span>
       </div>
 
       <div id="flasher-fs-unsupported" hidden>
@@ -114,6 +123,8 @@
           <strong>Direct drive picker unavailable in this browser</strong>
           <div class="small">
             <code>showDirectoryPicker</code> is disabled by default in <strong>Brave</strong>, Safari, and Firefox (in Brave, enabling <code>brave://flags/#file-system-access-api</code> unlocks 1-click writing).
+            The Standalone Updater link above writes the drive the same way, so it needs Chrome or Edge too — in this browser, download the <code>.uf2</code> and copy it onto the drive yourself.
+            Step 1 still works here: Web Serial is available, so we can still reboot your HaliKey into BOOTSEL.
           </div>
         </div>
         <div class="row" style="margin-bottom: 0.5rem;">
@@ -141,7 +152,6 @@
             href="https://halibut-electronics.github.io/HaliKey-Releases/flasher/firmware-current.uf2"
             download="firmware-current.uf2"
           >Download .uf2</a>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-flasher-refetch">Re-fetch latest</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-flasher-local-uf2">Use local .uf2…</button>
           <input type="file" id="file-flasher-uf2" accept=".uf2" hidden />
         </div>

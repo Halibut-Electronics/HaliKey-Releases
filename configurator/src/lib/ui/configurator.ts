@@ -21,6 +21,7 @@ import {
 } from "../model.ts";
 import {
   computeDiff,
+  dumpExportFilename,
   parseDumpText,
   serializeDumpScript,
 } from "../cli_protocol.ts";
@@ -62,13 +63,6 @@ function downloadText(filename, text, mime = "text/plain;charset=utf-8") {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-}
-
-function slugify(name) {
-  return (name || "halikey-preset")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "halikey-preset";
 }
 
 export function initConfigurator({
@@ -723,10 +717,7 @@ export function initConfigurator({
       backupBtn.type = "button";
       backupBtn.className = "btn btn-secondary btn-sm";
       backupBtn.textContent = "Export /dump backup";
-      backupBtn.addEventListener("click", () => {
-        updateExportDumpPreview();
-        $("dialog-export-dump").showModal();
-      });
+      backupBtn.addEventListener("click", () => openExportDumpDialog());
       const flashBtn = document.createElement("button");
       flashBtn.type = "button";
       flashBtn.className = "btn btn-primary";
@@ -1315,10 +1306,23 @@ export function initConfigurator({
     $("btn-export-dump-copy").disabled = isEmpty;
     $("btn-export-dump-download").disabled = isEmpty;
   }
-  $("btn-preset-export-dump").addEventListener("click", () => {
+  // Named for the board the dump came from, e.g. HaliKey-Pro-4H02_dump_
+  // 2026-12-31_14-30-05.txt (local time, so the files sort).  The unit's ID is
+  // only claimed from a board we actually read over USB serial: an offline
+  // preset, or the simulator, gets the name without it.  Decided when the
+  // dialog opens and shown in it, so the name you see is the name you get.
+  let exportDumpFilename = "";
+  function openExportDumpDialog() {
+    const boardId = transport?.kind === "webserial" && transport.connected
+      ? deviceShowInfo?.deviceId ?? null
+      : null;
+    exportDumpFilename = dumpExportFilename(activeProfile().name, boardId);
+    const nameEl = $("export-dump-filename");
+    if (nameEl) nameEl.textContent = exportDumpFilename;
     updateExportDumpPreview();
     $("dialog-export-dump").showModal();
-  });
+  }
+  $("btn-preset-export-dump").addEventListener("click", openExportDumpDialog);
   $("chk-export-dump-save").addEventListener("change", updateExportDumpPreview);
   $("chk-export-dump-header").addEventListener("change", updateExportDumpPreview);
   $("btn-export-dump-close").addEventListener("click", () => $("dialog-export-dump").close());
@@ -1336,7 +1340,7 @@ export function initConfigurator({
   $("btn-export-dump-download").addEventListener("click", () => {
     const script = getExportDumpScript();
     if (!script.trim()) return;
-    downloadText(`${slugify(draft.name)}.halikey.txt`, script + "\n");
+    downloadText(exportDumpFilename || dumpExportFilename(activeProfile().name), script + "\n");
     $("dialog-export-dump").close();
   });
 

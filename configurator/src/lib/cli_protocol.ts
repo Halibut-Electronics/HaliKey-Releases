@@ -337,6 +337,36 @@ export function serializeDumpScript(preset, { includeSave = false, includeHeader
 }
 
 /**
+ * Filename for a /dump the user downloads, in the form Mark asked for:
+ *
+ *     HaliKey-Pro-4H02_dump_2026-12-31_14-30-05.txt
+ *
+ * `productName` is the catalogue's name for the model ("HaliKey Pro",
+ * "HaliKey MIDI", "HaliKey MIDI+", "HaliKey Serial"); its space becomes a
+ * hyphen and nothing else about the name changes, so MIDI+ keeps its "+".
+ * `boardId` is the unit's 4-character ID (from `/status`'s usb_serial, or
+ * `/show`'s Device ID).  It is left out of the name altogether when we do not
+ * have one — an offline preset, a simulator, or a board too old to report it —
+ * rather than invented or padded.
+ *
+ * The timestamp is local time, deliberately: the whole point of
+ * YYYY-MM-DD_HH-MM-SS is that the files sort oldest-first in a file listing,
+ * and the user reads their own clock when they take the dump.
+ */
+export function dumpExportFilename(productName = "HaliKey", boardId = null, when = new Date()) {
+  const product = String(productName || "HaliKey")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[\\/:*?"<>|]/g, "") || "HaliKey";
+  const id = /^[A-Za-z0-9]{4}$/.test(String(boardId ?? "")) ? String(boardId).toUpperCase() : null;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const stamp =
+    `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}` +
+    `_${pad(when.getHours())}-${pad(when.getMinutes())}-${pad(when.getSeconds())}`;
+  return `${product}${id ? `-${id}` : ""}_dump_${stamp}.txt`;
+}
+
+/**
  * Parse /dump output into a preset object plus inferred device model hints.
  */
 export function parseDumpText(

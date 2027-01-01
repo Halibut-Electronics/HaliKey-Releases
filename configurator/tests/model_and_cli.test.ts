@@ -23,6 +23,7 @@ import {
 import {
   commandForSetting,
   computeDiff,
+  dumpExportFilename,
   parseDumpText,
   parseShowText,
   parseStatusText,
@@ -555,4 +556,39 @@ test("an out-of-range symbol space is rejected by name", () => {
   const res = validateSettingValue("weights", { dah: 3, symbolSpace: 9, charSpace: 3, wordSpace: 7 });
   assert.equal(res.ok, false);
   assert.match(res.error, /Symbol space/);
+});
+
+test("a downloaded /dump is named for the board and the local time", () => {
+  // Local time, deliberately: a listing of these names sorts oldest-first,
+  // which is the whole point of the YYYY-MM-DD_HH-MM-SS order.
+  const at = (y, mo, d, h, mi, s) => new Date(y, mo, d, h, mi, s);
+  assert.equal(
+    dumpExportFilename("HaliKey Pro", "4H02", at(2026, 11, 31, 14, 30, 5)),
+    "HaliKey-Pro-4H02_dump_2026-12-31_14-30-05.txt",
+  );
+  assert.equal(
+    dumpExportFilename("HaliKey MIDI", "ct6t", at(2027, 0, 1, 0, 0, 1)),
+    "HaliKey-MIDI-CT6T_dump_2027-01-01_00-00-01.txt",
+  );
+  assert.equal(
+    dumpExportFilename("HaliKey MIDI+", "6PY6", at(2026, 11, 1, 9, 8, 7)),
+    "HaliKey-MIDI+-6PY6_dump_2026-12-01_09-08-07.txt",
+  );
+  assert.equal(
+    dumpExportFilename("HaliKey Serial", null, at(2026, 11, 31, 23, 59, 59)),
+    "HaliKey-Serial_dump_2026-12-31_23-59-59.txt",
+  );
+  // No 4-character ID means no ID segment: an offline preset, the simulator, or
+  // firmware too old to report one.  Never padded, never invented.
+  for (const badId of [null, undefined, "", "HQ", "ABCDE", "4H 2"]) {
+    assert.equal(
+      dumpExportFilename("HaliKey Pro", badId, at(2026, 11, 31, 14, 30, 5)),
+      "HaliKey-Pro_dump_2026-12-31_14-30-05.txt",
+      `board ID ${JSON.stringify(badId)} must be left out`,
+    );
+  }
+  // The names sort in the order the dumps were taken.
+  const later = dumpExportFilename("HaliKey Pro", "4H02", at(2026, 11, 31, 1, 0, 0));
+  const earlier = dumpExportFilename("HaliKey Pro", "4H02", at(2026, 11, 2, 23, 59, 59));
+  assert.deepEqual([later, earlier].sort(), [earlier, later]);
 });
