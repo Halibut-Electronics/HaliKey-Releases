@@ -18,6 +18,11 @@ interface Window {
   HALIKEY_CONFIG_BRANDING?: HaliKeyBrandingConfig;
 }
 
+declare module "*.svg?raw" {
+  const content: string;
+  export default content;
+}
+
 declare module "node:test" {
   const test: any;
   export default test;

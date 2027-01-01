@@ -179,15 +179,18 @@ a:hover { text-decoration: underline; }
 }
 
 .brand-fish {
-  color: var(--brand-sky);
+  /* The mark is ink, not brand blue: it takes whatever the header's text
+     colour is, which is why the SVG inlined by Header.astro is filled
+     currentColor.  White on the brand-navy bar, black on a light one. */
+  color: inherit;
   display: inline-flex;
   align-items: center;
 }
 
-/* Halibut Electronics' own fish, for official builds (Header.astro). */
-.brand-fish-img {
+/* Halibut Electronics' own fish, inlined for official builds (Header.astro). */
+.brand-fish-svg svg {
   height: 20px;
-  width: auto;
+  width: 49px;
   display: block;
 }
 

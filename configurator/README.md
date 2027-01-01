@@ -73,23 +73,27 @@ back to Rob's placeholders, so a fork cannot look like ours:
 
 | | Official | Unofficial |
 | --- | --- | --- |
-| Header mark | `public/assets/logo-halibut-fish-sky.svg` (the master mark, brand sky) | drawn fish, inline SVG in `components/Header.astro` |
+| Header mark | `src/assets/branding/logo-halibut-fish-mono.svg`, inlined by `components/Header.astro` (the master mark, `currentColor`, so it is white on the dark header and black on a light one) | drawn fish, inline SVG in `components/Header.astro` |
 | Favicon | `public/assets/favicon-official.svg`, with `favicon-official.png` (64) as the fallback and `apple-touch-icon.png` (180) for iOS | `public/assets/favicon.svg` |
 | Share card | `public/assets/og-card-official.png` | `public/assets/og-card.png` |
 | Device photos | `public/assets/devices/{pro,midi,serial}.jpg` | the same photos |
 
 Where they came from, and what is still owed to Mark:
 
-- The fish comes from Mark's master vector, `Images/Logo/Logo Fish.svg` in the
-  private Business-Stuff repo (2026-03; the same art as the older
-  `Halibut Fish.svg`, about an eighth of the file).  A copy of it is committed
-  here as `public/assets/logo-halibut-fish.svg` so a build never depends on that
-  repo.  Everything else is derived from it and regenerates with
+- The fish comes from Mark's master vector, `Images/Logo/Halibut Fish.svg` in the
+  private Business-Stuff repo.  A copy of it is committed here as
+  `public/assets/logo-halibut-fish.svg` so a build never depends on that repo.
+  Everything else is derived from it and regenerates with
   `scripts/branding_assets.sh`:
-  `logo-halibut-fish-sky.svg` is the same paths with the fill set to brand sky
-  (`#4fc3f7`) for the dark header, and `favicon-official.svg` is the mark
-  centred at 72% width in a brand-navy (`#000e38`) rounded square with the fill
-  set to brand green (`#00ad64`); the two PNGs are rasterized from that badge.
+  `src/assets/branding/logo-halibut-fish-mono.svg` is the same paths with the
+  fill set to `currentColor`, Inkscape's editor markup gone and the size the
+  header draws (49 x 20), so `Header.astro` can inline it; the header's own text
+  colour then decides what it looks like — white on the brand-navy bar in both
+  light and dark, black on a light bar.  There is no longer a brand-sky copy of
+  the mark, and `.brand-fish` no longer sets a colour of its own.
+  `favicon-official.svg` is the mark centred at 72% width in a brand-navy
+  (`#000e38`) rounded square with the fill set to brand green (`#00ad64`); the
+  two PNGs are rasterized from that badge.
   `og-card-official.png` still carries the old art and awaits Mark's call on the
   share card.
 - The device photos are copies of Mark's own bench photos from
