@@ -1,9 +1,10 @@
 ---
 import { getBuildSiteConfig } from "../lib/site_config.ts";
 const site = getBuildSiteConfig();
-// Official builds carry Halibut Electronics' own fish (public/assets/logo-halibut-fish.png,
-// see configurator/README.md "Branding assets"); unofficial builds keep Rob's drawn
-// placeholder, so a fork cannot pass itself off as ours.
+// Official builds carry Halibut Electronics' own fish, from Mark's master SVG
+// (public/assets/logo-halibut-fish.svg; the header uses the brand-sky copy of the
+// same art, see configurator/README.md "Branding assets").  Unofficial builds keep
+// Rob's drawn placeholder, so a fork cannot pass itself off as ours.
 const base = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
@@ -14,7 +15,7 @@ const base = import.meta.env.BASE_URL.endsWith("/")
       <button type="button" class="brand-home-btn" id="btn-brand-home" title="Return to HaliKey Start Screen">
         <span class="brand-fish" aria-hidden="true">
           {site.isOfficial ? (
-            <img class="brand-fish-img" src={`${base}assets/logo-halibut-fish.png`} width="48" height="20" alt="" />
+            <img class="brand-fish-img" src={`${base}assets/logo-halibut-fish-sky.svg`} width="49" height="20" alt="" />
           ) : (
             <svg viewBox="0 0 64 28" width="44" height="20" fill="none">
               <path d="M5 6 L19 14 L5 22" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>

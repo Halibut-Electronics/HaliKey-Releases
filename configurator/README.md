@@ -73,19 +73,25 @@ back to Rob's placeholders, so a fork cannot look like ours:
 
 | | Official | Unofficial |
 | --- | --- | --- |
-| Header mark | `public/assets/logo-halibut-fish.png` | drawn fish, inline SVG in `components/Header.astro` |
-| Favicon | `public/assets/favicon-official.png` (64) + `apple-touch-icon.png` (180) | `public/assets/favicon.svg` |
+| Header mark | `public/assets/logo-halibut-fish-sky.svg` (the master mark, brand sky) | drawn fish, inline SVG in `components/Header.astro` |
+| Favicon | `public/assets/favicon-official.svg`, with `favicon-official.png` (64) as the fallback and `apple-touch-icon.png` (180) for iOS | `public/assets/favicon.svg` |
 | Share card | `public/assets/og-card-official.png` | `public/assets/og-card.png` |
 | Device photos | `public/assets/devices/{pro,midi,serial}.jpg` | the same photos |
 
 Where they came from, and what is still owed to Mark:
 
-- The fish mark and the favicon were made from `cropped-Fish-512x512-clear.gif`
-  on electronics.halibut.com (512 px, 1-bit transparency) — not from a master
-  file.  Tinted to the brand sky (`#4fc3f7`) for the header, and set into the
-  navy/green badge shape for the favicon.  A vector (SVG) or a print-resolution
-  PNG with real alpha would replace both; `og-card-official.png` still carries
-  Rob's drawn fish and should be rebuilt from the same master.
+- The fish comes from Mark's master vector, `Images/Logo/Logo Fish.svg` in the
+  private Business-Stuff repo (2026-03; the same art as the older
+  `Halibut Fish.svg`, about an eighth of the file).  A copy of it is committed
+  here as `public/assets/logo-halibut-fish.svg` so a build never depends on that
+  repo.  Everything else is derived from it and regenerates with
+  `scripts/branding_assets.sh`:
+  `logo-halibut-fish-sky.svg` is the same paths with the fill set to brand sky
+  (`#4fc3f7`) for the dark header, and `favicon-official.svg` is the mark
+  centred at 72% width in a brand-navy (`#000e38`) rounded square with the fill
+  set to brand green (`#00ad64`); the two PNGs are rasterized from that badge.
+  `og-card-official.png` still carries the old art and awaits Mark's call on the
+  share card.
 - The device photos are copies of Mark's own bench photos from
   `HaliKey-Firmware/user-guides/Images/` — `HaliKey Pro On Top-1024px.JPG`,
   `HaliKey-MIDI-USB-End-640px.JPG`, `Serial Front Right 640px.JPG` — the same
