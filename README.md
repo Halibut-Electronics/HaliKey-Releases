@@ -2,8 +2,12 @@
 
 Official firmware releases for the HaliKey: HaliKey MIDI/MIDI+ and HaliKey Pro.  (HaliKey Serial has no firmware.)
 
-To update a HaliKey in the browser (Chrome or Edge), use the
-[firmware updater](https://halibut-electronics.github.io/HaliKey-Releases/flasher/).
+To configure or update a HaliKey in the browser (Chrome or Edge), use the
+[configurator](https://halibut-electronics.github.io/HaliKey-Releases/flasher/)
+(`configurator/`, imported from Rob N1RWJ's
+[halikey-configurator](https://github.com/SmittyHalibut/halikey-configurator)
+at his request; MIT, and he stays a contributor).  The legacy updater pages
+are still served there as the fallback.
 
 To get the latest firmware file itself, always from the same address:
 <https://github.com/Halibut-Electronics/HaliKey-Releases/releases/latest/download/halikey-current.uf2>

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Start the Astro dev server on http://127.0.0.1:4173"
+set -euo pipefail
+
+exec npm run dev

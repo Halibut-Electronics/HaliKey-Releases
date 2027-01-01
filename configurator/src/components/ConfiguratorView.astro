@@ -1,0 +1,237 @@
+---
+import { DEVICE_CATALOG, DEVICE_LIST } from "../data/devices/index.ts";
+import { getBuildSiteConfig } from "../lib/site_config.ts";
+import SerialReference from "./SerialReference.astro";
+
+const pro = DEVICE_CATALOG.pro;
+const site = getBuildSiteConfig();
+---
+<section id="view-configurator" class="view-section" aria-label="HaliKey Configurator" hidden>
+  <div class="workspace-bar" id="workspace-bar">
+    <div class="workspace-bar-left">
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-back-launchpad">← All Models</button>
+      <div class="model-chip-group" id="workspace-model-chips" role="group" aria-label="Switch HaliKey model">
+        {DEVICE_LIST.map((device, i) => (
+          <button
+            type="button"
+            class={`model-chip${i === 0 ? " active" : ""}`}
+            data-device-choice={device.id}
+            aria-pressed={i === 0 ? "true" : "false"}
+          >
+            {device.name}
+          </button>
+        ))}
+      </div>
+      <span class="small muted" id="workspace-usb-lock-label" hidden></span>
+    </div>
+
+    <div class="workspace-bar-right">
+      <div class="offline-release-right" id="release-selector-wrap">
+        <label for="select-firmware-release" class="small muted">FW:</label>
+        <select id="select-firmware-release" class="select select-compact"></select>
+        <span class="badge" id="release-source-badge" title="Active firmware schema">Bundled</span>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-workspace-serial-connect" hidden>Connect a USB HaliKey…</button>
+    </div>
+  </div>
+
+  <section id="update-available-banner" class="card firmware-update-callout" aria-live="polite" hidden></section>
+
+  <div class="page-intro">
+    <div>
+      <h1 id="config-page-heading">{pro.name} Configurator</h1>
+      <p class="muted" id="config-page-intro">
+        <span id="config-page-intro-lead">{pro.introLead}</span>
+        <span id="config-page-intro-tail">save presets locally, share native <code>/dump</code> scripts, or explore the built-in</span>
+        <button type="button" class="link-btn" id="intro-open-sim">Interactive Simulator</button>.
+      </p>
+    </div>
+    <div class="intro-links">
+      <a id="link-user-guide" href={pro.userGuideUrl} target="_blank" rel="noopener">{pro.userGuideLabel} ↗</a>
+      <a id="link-product-page" href={pro.productUrl} target="_blank" rel="noopener">{pro.productLabel} ↗</a>
+      <a id="intro-repo-link" href={site.repoUrl} target="_blank" rel="noopener">GitHub Repo ↗</a>
+    </div>
+  </div>
+
+  <section class="card connection-card" id="connection-section" aria-labelledby="conn-heading">
+    <div id="usb-connect-hero">
+      <div class="row spread">
+        <div>
+          <h2 id="conn-heading">Device Connection</h2>
+          <p class="small muted" id="conn-subtitle">
+            Connect your HaliKey over USB-C to read its live settings, compare changes, and write updates.
+          </p>
+        </div>
+        <div class="row" id="conn-disconnected-actions">
+          <button type="button" class="btn btn-primary" id="btn-connect-usb">Connect over USB…</button>
+          <button type="button" class="btn btn-secondary" id="btn-reconnect-usb" hidden>Reconnect</button>
+        </div>
+        <div class="row" id="conn-connected-actions" hidden>
+          <button type="button" class="btn btn-secondary" id="btn-device-read">Read again</button>
+          <button type="button" class="btn btn-secondary" id="btn-device-save"><span>Save now (<code>/save</code>)</span></button>
+          <button type="button" class="btn btn-ghost" id="btn-copy-show"><span>Copy <code>/show</code></span></button>
+          <button type="button" class="btn btn-ghost" id="btn-copy-transcript" title="Copy raw /show, /dump, and serial log for bench diagnostics">Copy bench transcript</button>
+          <button type="button" class="btn btn-ghost" id="btn-device-disconnect">Disconnect</button>
+        </div>
+      </div>
+
+      <details class="usb-opts-details" id="usb-extra-row">
+        <summary>USB port options <span id="webserial-support-note" class="muted"></span></summary>
+        <div class="usb-opts-body">
+          <label class="inline-check">
+            <input type="checkbox" id="chk-show-all-ports" />
+            Show all serial ports (default filter: VID <code>0x2E8A</code> · PID <code>0x10CD</code> / <code>0x10CC</code>)
+          </label>
+        </div>
+      </details>
+
+      <div id="demo-mode-banner" class="alert demo-banner" hidden>
+        <div class="row spread">
+          <strong>Practice Mode — Simulated HaliKey</strong>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-practice-connect-real">Connect Real USB HaliKey…</button>
+        </div>
+        <div>You're editing a simulated HaliKey in your browser for practice — nothing is sent to physical hardware. Click <strong>Exit Practice</strong> anytime to return to offline editing.</div>
+      </div>
+
+      <div id="device-info-strip" class="device-info-strip" hidden></div>
+      <div id="legacy-firmware-banner" class="alert alert-warning" hidden></div>
+      <div id="device-parse-warnings" class="alert alert-warning" hidden></div>
+      <p id="conn-status" class="status-msg" role="status"></p>
+      <p id="conn-error" class="error-msg" role="alert"></p>
+
+      <div id="diff-bar" class="diff-bar" hidden>
+        <div class="row spread">
+          <strong id="diff-summary" role="status"></strong>
+          <div class="row">
+            <button type="button" class="btn btn-ghost" id="btn-revert-device">Revert to device</button>
+            <button type="button" class="btn btn-primary" id="btn-toggle-review" disabled>Review &amp; Save</button>
+          </div>
+        </div>
+        <div id="diff-review-panel" class="diff-review-panel" hidden>
+          <h3>Review changes to send</h3>
+          <ul id="diff-list" class="diff-list"></ul>
+          <details class="cmd-preview-details">
+            <summary>Exact serial commands to send</summary>
+            <pre id="diff-commands-pre" class="code-box"></pre>
+          </details>
+          <div class="row spread">
+            <label class="inline-check small">
+              <input type="checkbox" id="chk-auto-save-write" checked />
+              Send <code>/save</code> immediately after writing (otherwise HaliKey auto-saves after 15 seconds)
+            </label>
+            <button type="button" class="btn btn-primary" id="btn-write-device">Write to HaliKey</button>
+          </div>
+        </div>
+      </div>
+
+      <details id="serial-console-details" class="console-details">
+        <summary>Serial Console <span class="small muted">(direct <code>/command</code> access &amp; TX/RX log)</span></summary>
+        <div class="console-body">
+          <div class="row">
+            <input type="text" id="console-input" class="input mono" placeholder="Type a command, e.g. /show, /dump, /wpm 24, /map defaults" autocomplete="off" />
+            <button type="button" class="btn btn-secondary" id="btn-console-send" disabled>Send</button>
+            <button type="button" class="btn btn-ghost" id="btn-console-clear">Clear</button>
+          </div>
+          <div class="quick-cmds">
+            <button type="button" class="chip-btn console-quick" data-cmd="/help" disabled>/help</button>
+            <button type="button" class="chip-btn console-quick" data-cmd="/show" disabled>/show</button>
+            <button type="button" class="chip-btn console-quick" data-cmd="/dump" disabled>/dump</button>
+            <button type="button" class="chip-btn console-quick" data-cmd="/map" disabled>/map</button>
+            <button type="button" class="chip-btn console-quick" data-cmd="/msg" disabled>/msg</button>
+            <button type="button" class="chip-btn console-quick" data-cmd="/save" disabled>/save</button>
+          </div>
+          <pre id="console-log" class="terminal-log" aria-live="polite"></pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <SerialReference />
+
+  <div id="configurable-device-sections" class="view-section">
+    <section class="card preset-card preset-card-compact" aria-labelledby="preset-heading">
+      <div class="row spread">
+        <div class="row">
+          <h2 id="preset-heading">Presets</h2>
+          <span class="badge badge-accent" id="draft-badge">Ready</span>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-preset-save">Save locally</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-preset-copy-dump"><span>Copy <code>/dump</code></span></button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-preset-export-dump"><span>Export <code>/dump</code></span></button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-preset-import-dump"><span>Import <code>/dump</code>…</span></button>
+          <input type="file" id="file-preset-dump" accept=".txt,.dump,.halikey,.json,text/plain,application/json" hidden />
+        </div>
+      </div>
+
+      <div class="preset-grid-top">
+        <div class="field">
+          <label for="preset-name">Preset name</label>
+          <input type="text" id="preset-name" class="input" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="preset-desc">Notes / description</label>
+          <input type="text" id="preset-desc" class="input" placeholder="Optional notes about your rig, cables, or operating setup…" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="row preset-loaders">
+        <div class="inline-group">
+          <label for="select-builtin">Starter presets</label>
+          <select id="select-builtin" class="select select-compact"></select>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-load-builtin">Load</button>
+        </div>
+        <div class="inline-group">
+          <label for="select-saved">Saved in browser</label>
+          <select id="select-saved" class="select select-compact"></select>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-open-saved" disabled>Open</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-delete-saved" disabled>Delete</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-preset-empty">New blank (partial)</button>
+        <label class="inline-check small" title="Show per-item Include / Leave alone checkboxes to author partial presets that only change specific settings">
+          <input type="checkbox" id="chk-partial-preset-mode" />
+          Partial preset checkboxes
+        </label>
+      </div>
+
+      <p class="small muted" id="preset-scope-note" style="margin: 0;"></p>
+      <p id="preset-status" class="status-msg" role="status"></p>
+      <p id="preset-error" class="error-msg" role="alert"></p>
+    </section>
+
+    <div id="config-warnings" class="warnings-stack" aria-live="polite"></div>
+
+    <div id="config-workspace-mount" class="view-section"></div>
+
+    <section class="card config-section" id="sec-device-tools" aria-labelledby="sec-device-tools-h">
+      <div>
+        <h2 id="sec-device-tools-h">Device Identity &amp; Firmware Maintenance</h2>
+        <p class="small muted">USB serial suffix, hardware reboot/reset, and unified UF2 firmware updater.</p>
+      </div>
+
+      <div class="device-tools-grid">
+        <div class="subcard">
+          <h3>Device ID (<code>/id</code>)</h3>
+          <p class="small muted">
+            Your HaliKey appears on USB as <code>HaliKey Pro-XXXX</code> or <code>HaliKey MIDI-XXXX</code>. Only change this if replacing an older unit and you want software to keep recognizing the old ID (takes effect after restart).
+          </p>
+          <div class="row">
+            <input type="text" id="input-device-id" class="input mono" maxlength="4" placeholder="7K3Q" style="max-width: 8rem; text-transform: uppercase;" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-set-device-id" disabled>Set ID on device</button>
+          </div>
+        </div>
+
+        <div class="subcard">
+          <h3>Hardware Actions &amp; Firmware</h3>
+          <p class="small muted">One unified firmware works on both HaliKey MIDI/MIDI+ and HaliKey Pro. Export a <code>/dump</code> backup before flashing.</p>
+          <div class="row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-device-reboot" disabled><span>Reboot (<code>/reboot</code>)</span></button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-device-wipe" disabled><span>Factory reset (<code>/wipe</code>)…</span></button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-open-flasher">Update Firmware…</button>
+            <a class="btn btn-ghost btn-sm" href="https://halibut-electronics.github.io/HaliKey-Releases/flasher/" target="_blank" rel="noopener">Halibut Flasher ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
