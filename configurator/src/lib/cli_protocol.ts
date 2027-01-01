@@ -114,9 +114,20 @@ export function commandForMapping(inputId, actionId) {
   return `/map ${inputId} ${actionId}`;
 }
 
+/**
+ * The console caps a line at eight arguments after the command (MAX_ARGS in
+ * the firmware's lib/Console/CommandLine.h), so an unquoted message stops at
+ * seven words: measured on bench Pro 4H02 with 2026-12-29.2 on 2027-01-01,
+ * "cq pota de n6mts k test hi tnx" is accepted quoted and answered
+ * "ERROR: too many parameters" plain.  Quoting makes the whole message one
+ * argument, which is also how /dump itself emits messages — so quote here, and
+ * the text comes back readable when a /dump is pasted in.  A message cannot
+ * contain a quote mark at all (the parser has no escape); validatePreset turns
+ * that into a sentence before anything is sent.
+ */
 export function commandForMessage(slot, text) {
   const clean = String(text ?? "").replace(/[\r\n]+/g, " ").trim();
-  return clean === "" ? `/msg ${slot} ""` : `/msg ${slot} ${clean}`;
+  return `/msg ${slot} "${clean}"`;
 }
 
 /**

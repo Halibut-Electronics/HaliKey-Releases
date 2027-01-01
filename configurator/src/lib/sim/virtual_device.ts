@@ -13,6 +13,7 @@ import {
   DIGITAL_INPUT_IDS,
   KEYER_MODES,
   KNOB_INPUT_IDS,
+  MESSAGE_MAX_ARGS,
   MESSAGE_MAX_LENGTH,
   MESSAGE_SLOTS,
   cloneConfig,
@@ -1152,6 +1153,16 @@ export class VirtualHaliKeyPro {
         if (args.length === 1) return `Msg ${slot}: ${this.config.messages[slot] || "(empty)"}`;
         const idx = rest.indexOf(slot);
         let body = rest.slice(idx + slot.length).trim();
+        const quoted = /^".*"$/.test(body) || /^'.*'$/.test(body);
+        // The real board stops at MESSAGE_MAX_ARGS arguments after the command
+        // and writes nothing: measured on bench Pro 4H02 with 2026-12-29.2 on
+        // 2027-01-01, the slot plus 7 words is accepted and the slot plus 8 is
+        // "ERROR: too many parameters".  Quoting the message makes it one
+        // argument, so any number of words up to MESSAGE_MAX_LENGTH characters
+        // fits — which is what the configurator's own write path does.
+        if (!quoted && args.length > MESSAGE_MAX_ARGS) {
+          return `Error: too many parameters. A HaliKey console takes ${MESSAGE_MAX_ARGS} arguments, so a message typed without quotes stops at ${MESSAGE_MAX_ARGS - 1} words. Put the message in "quotes" and it holds up to ${MESSAGE_MAX_LENGTH} characters.`;
+        }
         if (body === '""' || body === "''") body = "";
         else if (body.length >= 2 && ((body.startsWith('"') && body.endsWith('"')) || (body.startsWith("'") && body.endsWith("'")))) {
           body = body.slice(1, -1);

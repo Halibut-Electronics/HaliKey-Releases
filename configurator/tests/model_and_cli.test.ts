@@ -123,7 +123,42 @@ test("computeDiff only emits changed included items and orders wpmmax before wpm
   const idxMin = commands.indexOf("/wpmmin 40");
   assert.ok(idxMax !== -1 && idxMin !== -1 && idxMax < idxMin, `Expected /wpmmax before /wpmmin: ${commands.join(", ")}`);
   assert.ok(commands.includes("/map paddle-sleeve ptt"));
-  assert.ok(commands.includes("/msg 1 cq test de n1rwj"));
+  assert.ok(commands.includes('/msg 1 "cq test de n1rwj"'));
+});
+
+test("message commands are quoted, because the console stops at eight arguments", () => {
+  // Mark's live review, 2027-01-01: "Fill POTA" wrote "/msg 1 cq pota cq pota
+  // de n6mts n6mts k" and the board answered "ERROR: too many parameters" —
+  // nine arguments, where the parser takes eight.  Measured on bench Pro 4H02
+  // with 2026-12-29.2: the slot plus 7 words is accepted, plus 8 is refused,
+  // and the same text quoted is accepted at any length up to 111 characters.
+  const current = createFactoryConfig("pro");
+  const preset = createEmptyPreset("POTA fill", "", "pro");
+  preset.messages["1"] = "cq pota cq pota de n6mts n6mts k";
+  const { commands } = computeDiff(preset, current);
+  assert.ok(
+    commands.includes('/msg 1 "cq pota cq pota de n6mts n6mts k"'),
+    `Expected a quoted /msg command in: ${commands.join(" · ")}`,
+  );
+  // Clearing stays the firmware's empty quoted form.
+  current.messages["1"] = "cq test de n1rwj";
+  preset.messages["1"] = "";
+  assert.ok(
+    computeDiff(preset, current).commands.includes('/msg 1 ""'),
+    "Expected the clear to be /msg 1 \"\"",
+  );
+});
+
+test("a message containing a quote mark is refused in words, not by the board", () => {
+  const current = createFactoryConfig("pro");
+  const preset = createEmptyPreset("Quote mark", "", "pro");
+  preset.messages["2"] = 'cq "pota" de n6mts';
+  const check = validatePreset(preset, current);
+  assert.ok(!check.ok, "Expected the quote mark to be refused");
+  assert.ok(
+    check.errors.some((e) => /cannot store/i.test(e)),
+    `Expected a plain sentence about the quote mark, got: ${check.errors.join(" · ")}`,
+  );
 });
 
 test("computeDiff handles MIDI /ptttip and filters unsupported Pro keys cleanly", () => {

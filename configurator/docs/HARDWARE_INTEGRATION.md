@@ -69,8 +69,13 @@ Verify each of these items on real hardware and update [src/lib/model.ts](../src
    - Confirm whether `/weights` accepts integers only or floating-point values (e.g. `3.2`), and verify min/max bounds for `dah`, `charSpace`, and `wordSpace`.
 4. **Farnsworth `/wpm [char] [word]` behavior:**
    - Confirm how `/dump` outputs standard vs. Farnsworth speeds, whether `word` has a lower bound of `5`, and how `word > char` is handled.
-5. **`/msg` limits & quoting:**
-   - Confirm max message length per slot, supported punctuation/prosigns, whether `/dump` includes empty message slots as `/msg N ""`, and whether spaces/quotes are preserved.
+5. **`/msg` limits & quoting:** **measured on bench Pro 4H02, firmware 2026-12-29.2, 2027-01-01**
+   - Four slots, 111 characters each (`MessageSettings::MAX_LEN`); longer text is stored truncated with `WARNING: message truncated to 111 characters`.
+   - The console takes **eight arguments after the command** (`MAX_ARGS`, `lib/Console/CommandLine.h`), so a message typed without quotes stops at **seven words**: the slot plus 7 words is accepted, plus 8 is `ERROR: too many parameters`, written before the command runs.
+   - **Quoting is accepted today** and removes the word limit: `/msg 4 "cq pota de n6mts k test hi tnx sk ur rst 5nn"` sets all 12 words. So the configurator quotes every message it writes (`commandForMessage`).
+   - A message cannot contain `"` at all — the parser has no escape (`"cq "de n6mts"` → `ERROR: missing closing quote`), and `/dump`'s own comment says so. Two quoted arguments, or a quoted one followed by anything, is `ERROR: quote the message if anything follows it`.
+   - A console line is 200 characters (`LineReader::MAX_LINE`); 201 or more is `ERROR: line too long, ignored`.
+   - `/dump` emits every slot, empty ones as `/msg N ""`, always quoted; a full 111-character message comes back as a 120-character line and pastes straight back. Prosign markers `<` and `>` are accepted in message text.
 6. **`/dump` completeness:**
    - Confirm whether `/dump` outputs `/map` lines, `/msg` lines, and whether `/id` is intentionally excluded (so restoring a backup onto a replacement unit doesn't accidentally clone an ID).
 7. **Boot-disabled inputs in `/show`:**

@@ -76,6 +76,13 @@ export const KNOB_ACTION_IDS = Object.freeze(KNOB_ACTIONS.map((a) => a.id));
 export const ALL_MAPPING_INPUTS = Object.freeze([...DIGITAL_INPUTS, ...KNOB_INPUTS]);
 export const MESSAGE_SLOTS = Object.freeze(["1", "2", "3", "4"]);
 export const MESSAGE_MAX_LENGTH = 111;
+// Arguments a HaliKey console takes after the command (MAX_ARGS in the
+// firmware's lib/Console/CommandLine.h).  Measured on bench Pro 4H02 with
+// 2026-12-29.2, 2027-01-01: /msg with the slot plus 7 words is accepted, the
+// slot plus 8 is "ERROR: too many parameters".  A quoted message is one
+// argument whatever it contains, so this is why we always quote (cli_protocol's
+// commandForMessage) rather than trimming words.
+export const MESSAGE_MAX_ARGS = 8;
 export const WEIGHT_BOUNDS = Object.freeze({
   dah: Object.freeze({ min: 1.5, max: 6 }),
   // The gap inside a character.  Firmware before the four-number /weights has
@@ -554,6 +561,10 @@ export function validatePreset(raw, baseline = null, releaseSchema = null) {
           const normalized = text.replace(/[\r\n]+/g, " ").trim();
           if (normalized.length > MESSAGE_MAX_LENGTH) {
             errors.push(`Message ${slot} exceeds ${MESSAGE_MAX_LENGTH} characters (${normalized.length}).`);
+          } else if (normalized.includes('"')) {
+            // The console uses " to mark a quoted argument and has no escape,
+            // so a message containing one cannot be written at all.
+            errors.push(`Message ${slot} has a " in it, which a HaliKey cannot store: " marks where a message ends and there is no way to write one in a message. Remove it and write the message again.`);
           } else {
             messages[String(slot)] = normalized;
           }

@@ -1477,6 +1477,16 @@ export function createMessagesWidget({
   callBar.append(callLeft, callBtns);
   root.append(callBar);
 
+  // Stated plainly, because "Fill POTA" used to end in the board's own
+  // "ERROR: too many parameters" (Mark, 2027-01-01).  The console counts
+  // arguments, not characters — we quote the message, so it is one argument
+  // whatever it holds, and the only limit worth showing here is length.
+  const limitNote = document.createElement("p");
+  limitNote.className = "small muted";
+  limitNote.style.margin = "0";
+  limitNote.textContent = `Each message holds up to ${MESSAGE_MAX_LENGTH} characters, and any number of words.`;
+  root.append(limitNote);
+
   const ARROWS = ["←", "↓", "↑", "→"];
   const slots: Array<{
     slot: string;
