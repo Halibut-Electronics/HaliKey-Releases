@@ -346,7 +346,7 @@ export async function writeUf2ToDrive({ dirHandle, chip = null, arrayBuffer, fil
     }
     reconnectWatcher.cancel();
     const hint = String(err?.message || "").toLowerCase().includes("security")
-      ? " On macOS, check System Settings → Privacy & Security → Files and Folders → allow Chrome/Edge access to Removable Volumes."
+      ? " On macOS, check System Settings → Privacy & Security → Files and Folders → allow this browser access to Removable Volumes."
       : "";
     throw new Error(`Failed to write UF2: ${err?.message || err}.${hint}`);
   }

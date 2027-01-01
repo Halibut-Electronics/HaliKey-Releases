@@ -188,9 +188,11 @@ export function initConfigurator({
     $("btn-workspace-serial-connect").disabled = true;
     $("launch-browser-note").hidden = false;
     $("launch-usb-opts").hidden = true;
-    $("webserial-support-note").textContent = "(requires Chrome/Edge on desktop)";
+    // No browser names here (Mark, 2027-01-01, on the same point): the Connect
+    // button is greyed out, so say what is missing and what still works.
+    $("webserial-support-note").textContent = "(this browser can't reach a USB device)";
   } else {
-    $("webserial-support-note").textContent = "(Chrome/Edge ready)";
+    $("webserial-support-note").textContent = "(ready)";
   }
 
   async function refreshAuthorizedPort() {
@@ -414,7 +416,7 @@ export function initConfigurator({
       : profile.id === "midi-plus"
         ? "Configure your HaliKey MIDI+ 3.5mm TRRS jack, CTIA splitter PTT, Status LED, and stored CW messages —"
         : "Configure your HaliKey MIDI 3.5mm TRS jack, /ptttip parallel PTT, Status LED, and stored CW messages —";
-    $("config-page-intro-tail").innerHTML = "save presets locally, share native <code>/dump</code> scripts, or connect over USB Serial (Chrome/Edge) or to the built-in";
+    $("config-page-intro-tail").innerHTML = "save presets locally, share native <code>/dump</code> scripts, connect over USB Serial, or use the built-in";
     $("link-user-guide").href = profile.userGuideUrl;
     $("link-user-guide").textContent = `${profile.userGuideLabel} ↗`;
     $("link-product-page").href = profile.productUrl;
